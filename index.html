@@ -50,7 +50,7 @@ background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--area) 26
 .band h1{font:800 clamp(30px,6vw,44px)/1.05 var(--fd);margin:10px 0 4px}
 .band p{margin:0;color:var(--mut);max-width:60ch}
 .band .ill{position:absolute;right:-10px;bottom:-16px;width:170px;opacity:.9;pointer-events:none}
-@media(max-width:520px){.band .ill{width:120px;opacity:.5}}
+@media(max-width:560px){.band .ill{width:76px;top:12px;right:12px;bottom:auto;opacity:.95}.band:has(.ill) h1,.band:has(.ill) p{margin-right:70px}}
 /* cartões */
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
 .card{position:relative;border-radius:18px;padding:16px;border:1px solid color-mix(in srgb,var(--c,var(--area)) 34%,transparent);
@@ -101,6 +101,7 @@ tr.tot td{font-weight:800;border-top:2px solid var(--ln)}
 .bar{height:10px;border-radius:999px;background:var(--s2);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--c,var(--area));border-radius:999px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kpi{border-radius:14px;padding:12px;background:var(--bg2);border:1px solid var(--ln)}
 .kpi b{display:block;font:800 30px/1 var(--fd)}
 .kpi span{font-size:12px;color:var(--mut)}
@@ -145,7 +146,7 @@ main{min-height:calc(100vh - 130px);padding-bottom:28px}
 .feed div{display:flex;gap:8px;font-size:13px;padding:6px 8px;border-radius:10px;background:var(--bg2)}
 .feed div b{font-family:var(--fd);font-size:15px;min-width:52px;color:var(--mut)}
 /* quadra */
-svg.court{width:100%;height:auto;display:block;border-radius:14px;background:#1A2232;touch-action:manipulation}
+svg.court{width:100%;max-width:440px;margin:0 auto;height:auto;display:block;border-radius:14px;background:#1A2232;touch-action:manipulation}
 .court .ln{fill:none;stroke:#46557A;stroke-width:.8}
 .court .paint{fill:#202C44}
 /* diálogo */
@@ -179,7 +180,7 @@ details summary{cursor:pointer;font-weight:700}
 </head>
 <body data-area="ini">
 <header id="top"><div class="wrap">
-  <div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#F4A672"/><path d="M2 16h28M16 2v28M6 6c5 4 5 16 0 20M26 6c-5 4-5 16 0 20" stroke="#141A26" stroke-width="1.8" fill="none"/></svg>Basket<b>5</b><small id="tname"></small></div>
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#F4A672"/><path d="M2 16h28M16 2v28M6 6c5 4 5 16 0 20M26 6c-5 4-5 16 0 20" stroke="#141A26" stroke-width="1.8" fill="none"/></svg><span>Basket<b>5</b></span><small id="tname"></small></div>
   <div class="sp"></div>
   <button class="ib" id="bMore" aria-label="Mais opções"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div></header>
@@ -322,7 +323,7 @@ function confirmBox(title,text,okLabel,fn,danger){dlg(`<h3 style="font:700 24px 
 function courtSVG(shots,opts={}){const id=opts.id||'';
  const dots=(shots||[]).filter(s=>s.x!=null).map(s=>{const made=s.k[1]==='c';return made?`<circle cx="${s.x}" cy="${s.y}" r="2.6" fill="var(--ok)" stroke="#0B0F16" stroke-width=".6"/>`:`<path d="M${s.x-2.2} ${s.y-2.2}l4.4 4.4M${s.x+2.2} ${s.y-2.2}l-4.4 4.4" stroke="var(--bad)" stroke-width="1.3"/>`}).join('');
  const mark=opts.mark?`<circle cx="${opts.mark[0]}" cy="${opts.mark[1]}" r="4" fill="none" stroke="var(--act)" stroke-width="1.5"/><circle cx="${opts.mark[0]}" cy="${opts.mark[1]}" r="1.4" fill="var(--act)"/>`:'';
- return`<svg class="court" ${id?`id="${id}"`:''} viewBox="0 0 150 140" role="img" aria-label="Meia quadra de basquete com os arremessos">
+ return`<svg class="court" ${id?`id="${id}"`:''} viewBox="0 0 150 100" role="img" aria-label="Meia quadra de basquete com os arremessos">
  <rect class="paint" x="50.5" y="0" width="49" height="58"/>
  <rect class="ln" x="1" y="1" width="148" height="138"/>
  <rect class="ln" x="50.5" y="0" width="49" height="58"/>
@@ -420,7 +421,7 @@ ${pend?`<div class="card" style="--c:var(--act);margin-bottom:10px"><div class="
 <div style="max-width:360px;margin:8px auto">${courtSVG(g.ev.filter(e=>e.x!=null&&e.p===pend.p),{mark:[pend.x,pend.y]})}</div>
 <div class="pad" style="grid-template-columns:1fr 1fr 1fr"><button class="mk" data-x="shot:c">✓ Cesta<small>${pend.three?'+3':'+2'}</small></button><button class="ms" data-x="shot:e">✕ Errou<small>sem ponto</small></button><button data-x="shot:x">Cancelar<small>volta</small></button></div></div>`
 :V.ast?`<div class="card" style="--c:var(--m-jog);margin-bottom:10px"><b>Teve assistência?</b><div class="chips" style="margin-top:8px">${g.on.filter(id=>id!==V.ast).map(id=>`<button class="chip" data-asst="${id}">${esc(P(id).num)} ${esc(P(id).nome.split(' ')[0])}</button>`).join('')}<button class="chip" data-asst="">Não teve</button></div></div>`:''}
-${comp&&!pend?`<p class="sm mut" style="margin:0 0 6px">${sel?'Toque no lugar do arremesso na quadra, ou use os botões.':'Escolha o atleta, depois a jogada.'}</p><div style="max-width:420px;margin:0 auto 10px">${courtSVG(g.ev.filter(e=>e.x!=null&&e.q===g.q),{id:'liveCourt'})}</div>`:''}
+${comp&&!pend?`<p class="sm mut" style="margin:0 0 6px">${sel?'Toque no lugar do arremesso na quadra, ou use os botões.':'Escolha o atleta, depois a jogada.'}</p><div style="max-width:340px;margin:0 auto 10px">${courtSVG(g.ev.filter(e=>e.x!=null&&e.q===g.q),{id:'liveCourt'})}</div>`:''}
 <div class="pad">
 <button class="mk" data-k="2c" ${sel?'':'disabled'}>✓ 2<small>cesta</small></button><button class="ms" data-k="2e" ${sel?'':'disabled'}>✕ 2<small>errou</small></button>
 <button class="mk" data-k="3c" ${sel?'':'disabled'}>✓ 3<small>cesta</small></button><button class="ms" data-k="3e" ${sel?'':'disabled'}>✕ 3<small>errou</small></button>
@@ -617,7 +618,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-go]
 });
 document.addEventListener('click',e=>{const t=e.target.closest('[data-si]');if(!t)return;const g=curGame();if(!V.subOut){toast('Escolha quem sai');return}commitClock(g);const i=g.on.indexOf(V.subOut);g.on[i]=t.dataset.si;g.ev.push({i:uid(),q:g.q,c:Math.round(clockNow(g)),k:'sub',out:V.subOut,in:t.dataset.si});if(V.sel===V.subOut)V.sel=t.dataset.si;save();close();toast('Entrou '+P(t.dataset.si).num+', saiu '+P(V.subOut).num);render()});
 /* toque na quadra ao vivo: posição do arremesso */
-document.addEventListener('pointerup',e=>{const svg=e.target.closest('#liveCourt');if(!svg)return;if(!V.sel){toast('Escolha o atleta primeiro');return}const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());const x=Math.round(Math.max(1,Math.min(149,p.x))),y=Math.round(Math.max(1,Math.min(139,p.y)));const z=zoneOf(x,y);V.pend={p:V.sel,x,y,three:z==='c3'||z==='f3'};V.ast=null;render()});
+document.addEventListener('pointerup',e=>{const svg=e.target.closest('#liveCourt');if(!svg)return;if(!V.sel){toast('Escolha o atleta primeiro');return}const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());const x=Math.round(Math.max(1,Math.min(149,p.x))),y=Math.round(Math.max(1,Math.min(99,p.y)));const z=zoneOf(x,y);V.pend={p:V.sel,x,y,three:z==='c3'||z==='f3'};V.ast=null;render()});
 $('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();$('#tv').classList.remove('on')}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
