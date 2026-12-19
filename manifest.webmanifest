@@ -1,0 +1,19 @@
+{
+  "name": "Basket5 · Scout de basquete",
+  "short_name": "Basket5",
+  "description": "Scout de basquete ao vivo: box score, mapa de arremessos, eficiência, treino e agenda do time.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F131B",
+  "theme_color": "#10141C",
+  "categories": ["sports"],
+  "icons": [
+    {"src": "img/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "img/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "img/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
