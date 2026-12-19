@@ -344,7 +344,7 @@ function drawChart(svg){const kind=svg.dataset.chart;const data=JSON.parse(svg.d
  if(kind==='bars'){/* [{l,v,c}] */const n=data.length;if(!n){svg.innerHTML='';return}const mx=Math.max(1,...data.map(d=>d.v));const bw=Math.min(46,(W-16)/n-8);
   svg.innerHTML=data.map((d,i)=>{const h=(d.v/mx)*(H-40);const x=8+i*((W-16)/n)+((W-16)/n-bw)/2;return`<rect x="${x}" y="${H-22-h}" width="${bw}" height="${h}" rx="6" fill="${d.c||'var(--area)'}"/><text x="${x+bw/2}" y="${H-26-h}" text-anchor="middle" fill="var(--tx)" font-size="13" font-weight="700">${esc(d.t??d.v)}</text><text x="${x+bw/2}" y="${H-6}" text-anchor="middle" fill="var(--mut)" font-size="11">${esc(d.l)}</text>`}).join('')}
  if(kind==='line'){/* [{l,v}] em % */const n=data.length;if(n<1){svg.innerHTML='';return}const x=i=>20+(n<2?0.5:i/(n-1))*(W-40);const y=v=>H-24-(v/100)*(H-44);
-  svg.innerHTML=`<line x1="12" x2="${W-12}" y1="${y(50)}" y2="${y(50)}" stroke="var(--ln)" stroke-dasharray="4 4"/><text x="${W-14}" y="${y(50)-4}" text-anchor="end" fill="var(--mut)" font-size="11">50%</text>
+  svg.innerHTML=`<line x1="12" x2="${W-12}" y1="${y(50)}" y2="${y(50)}" stroke="var(--ln)" stroke-dasharray="4 4"/><text x="14" y="${y(50)+14}" fill="var(--mut)" font-size="11">50%</text>
   <polyline points="${data.map((d,i)=>x(i)+','+y(d.v)).join(' ')}" fill="none" stroke="var(--area)" stroke-width="2.5"/>`+data.map((d,i)=>`<circle cx="${x(i)}" cy="${y(d.v)}" r="4.5" fill="${d.c||'var(--area)'}"/><text x="${x(i)}" y="${y(d.v)-9}" text-anchor="middle" fill="var(--tx)" font-size="12" font-weight="700">${d.v}%</text><text x="${x(i)}" y="${H-6}" text-anchor="middle" fill="var(--mut)" font-size="11">${esc(d.l)}</text>`).join('')}}
 const chart=(kind,data,h=160)=>`<svg data-chart="${kind}" data-h="${h}" data-d='${esc(JSON.stringify(data))}' style="width:100%;height:${h}px;display:block"></svg>`;
 
@@ -493,15 +493,15 @@ function viewPlayer(){const id=V.arg;const p=P(id);const games=S.games.filter(g=
 /* ================= treino ================= */
 const ZK=['Canto esq. (3)','45° esq. (3)','Topo (3)','45° dir. (3)','Canto dir. (3)','Média distância','Lance livre','Bandeja'];
 function viewTrain(){if(V.sub==='shot')return viewShot();const ss=S.shots.slice().sort((a,b)=>a.data.localeCompare(b.data));
- const evo=ss.slice(-8).map(x=>{const c=x.z.reduce((a,z)=>a+z.c,0),t=x.z.reduce((a,z)=>a+z.t,0);return{l:fdate(x.data).slice(0,5),v:t?Math.round(c/t*100):0,c:x.fad?'var(--foul)':'var(--area)'}});
+ const evo=ss.slice(-8).map(x=>{const c=x.z.reduce((a,z)=>a+z.c,0),t=x.z.reduce((a,z)=>a+z.t,0);return{l:fdate(x.data).slice(0,5),v:t?Math.round(c/t*100):0,c:x.fad?'var(--bad)':'var(--area)'}});
  const byZ=ZK.map(n=>{let c=0,t=0,cf=0,tf=0;for(const x of ss.slice(-6)){const z=x.z.find(q=>q.n===n);if(!z)continue;if(x.fad){cf+=z.c;tf+=z.t}else{c+=z.c;t+=z.t}}return{n,c,t,cf,tf}});
  const wk=weeks();const last=wk[wk.length-1]||{carga:0,mono:0};
  return band('tre','Treino','Planilha de arremesso por zona, com e sem cansaço, e a carga de cada treino.',`<svg class="ill" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="20" r="9" fill="none" stroke="#F2DC9B" stroke-width="4"/><path d="M30 92l10-34 10 12 10-12 10 34" stroke="#F2DC9B" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`)+`
 <div class="split">
 <div class="card"><h2>Planilha de arremesso</h2><p class="mut sm">10 arremessos em cada zona. Marque se a série foi feita depois de esforço físico.</p>
 <button class="btn pri full" data-go="tre:shot">${ic('plus')}Nova série de arremessos</button>
-${evo.length?`<h3 style="margin-top:14px">Acerto geral por série</h3>${chart('line',evo,170)}<div class="legend"><span><i style="background:var(--m-tre)"></i>descansado</span><span><i style="background:var(--foul)"></i>em fadiga</span></div>`:''}</div>
-<div class="card"><h2>Por zona (últimas séries)</h2>${byZ.map(z=>`<div style="margin:9px 0"><div class="row sb sm"><span>${z.n}</span><span><b>${pct(z.c,z.t)}</b> descansado · <b>${pct(z.cf,z.tf)}</b> cansado</span></div><div class="bar"><i style="width:${z.t?z.c/z.t*100:0}%"></i></div><div class="bar" style="margin-top:3px;--c:var(--foul)"><i style="width:${z.tf?z.cf/z.tf*100:0}%"></i></div></div>`).join('')}
+${evo.length?`<h3 style="margin-top:14px">Acerto geral por série</h3>${chart('line',evo,170)}<div class="legend"><span><i style="background:var(--m-tre)"></i>descansado</span><span><i style="background:var(--bad)"></i>em fadiga</span></div>`:''}</div>
+<div class="card"><h2>Por zona (últimas séries)</h2>${byZ.map(z=>`<div style="margin:9px 0"><div class="row sb sm"><span>${z.n}</span><span><b>${pct(z.c,z.t)}</b> descansado · <b>${pct(z.cf,z.tf)}</b> cansado</span></div><div class="bar"><i style="width:${z.t?z.c/z.t*100:0}%"></i></div><div class="bar" style="margin-top:3px;--c:var(--bad)"><i style="width:${z.tf?z.cf/z.tf*100:0}%"></i></div></div>`).join('')}
 <p class="note">Uma revisão de 2025 (Li e colegas, Frontiers in Physiology) mostrou que o cansaço forte derruba o acerto, mais na bola de 3. Por isso vale treinar parte das séries depois do condicionamento, como no jogo.</p></div></div>
 <h2 class="sec">Carga do treino</h2>
 <div class="split"><form class="card" id="fLoad"><h3>Registrar treino</h3><div class="fg"><label class="f">Data<input id="lData" type="date" value="${today()}"></label><label class="f">Duração (min)<input id="lMin" type="number" min="5" max="300" value="90"></label>
