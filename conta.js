@@ -40,7 +40,7 @@ body[data-area=mur]{--bsk-c:${C.mur.c};--bsk-d:${C.mur.d};--bsk-x:${C.mur.x}}
 .bsk-ov[hidden]{display:none}
 .bsk-in{max-width:880px;margin:0 auto;padding:28px 18px 60px}
 .bsk-brand{display:flex;align-items:center;gap:10px;font:800 24px/1 ${C.fd}}
-.bsk-brand img{width:40px;height:40px;border-radius:12px;box-shadow:0 10px 22px -10px rgba(0,0,0,.8)}
+.bsk-brand img{width:44px;height:44px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
 .bsk-brand b{color:${C.act}}
 .bsk-h1{font:800 clamp(30px,5.4vw,46px)/1.02 ${C.fd};letter-spacing:.2px;margin:22px 0 6px}
 .bsk-sub{color:#B7C0D3;margin:0 0 20px;max-width:56ch;line-height:1.45}
