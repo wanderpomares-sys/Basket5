@@ -1,5 +1,5 @@
 // Basket5: HTML sempre busca a versão nova na rede; o resto usa cache para funcionar sem internet.
-const C='basket5-v9';
+const C='basket5-v10';
 const ASSETS=['./','index.html','manifest.webmanifest','privacidade.html','img/icon-192.png','img/icon-512.png','conta.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(ASSETS.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});

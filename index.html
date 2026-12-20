@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10141C">
+<meta name="theme-color" content="#0E1113">
 <title>Basket5 · Scout de basquete</title>
 <meta name="claude:search" content="Basket5 é um app de scout de basquete em português: o técnico marca arremessos, rebotes, assistências e faltas ao vivo, com cronômetro, mapa de arremessos e placar. Mostra estatísticas do jogo e da temporada (eficiência, aproveitamento real, Quatro Fatores), planilha de treino de arremesso, carga de treino e agenda. Visual escuro de ginásio à noite, com uma cor por módulo; lembra um box score de TV num celular.">
 <meta name="description" content="Basket5: scout de basquete em português. Marque arremessos, rebotes, assistências e faltas ao vivo e veja box score, mapa de arremessos, eficiência e Quatro Fatores. Treino de arremesso e carga de treino.">
@@ -12,7 +12,7 @@
 <link rel="icon" href="img/favicon-32.png" sizes="32x32"><link rel="icon" href="img/icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="img/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* Basket5. Ideia: ginásio à noite; o app é a mesa de controle do técnico.
    Cor: grafite-azulado de fundo; laranja-bola só para a ação principal; um pastel por módulo;
@@ -221,6 +221,153 @@ background:repeating-linear-gradient(-45deg,rgba(255,255,255,.035) 0 2px,transpa
 #nav{border-top:2px solid color-mix(in srgb,var(--area) 45%,transparent)}
 #nav button.on{box-shadow:0 8px 20px -10px var(--nc)}
 @media print{.band::after,.card::before{display:none}}
+
+/* ===== Basket5 Premium — "Asfalto e giz, mesa do técnico 5x5" (20/12/2026) =====
+   Modelo próprio do Basket5: asfalto quase preto, linhas de giz de meia-quadra,
+   laranja-bola só na ação e no placar. Sem pastel por módulo, sem vidro, sem dourado. */
+:root{--bg:#0E1113;--bg2:#15191C;--s1:#1A1F23;--s2:#23292E;--ln:#343C42;--tx:#F7F3E9;--mut:#A9AFB5;--ink:#191007;
+--act:#FF6B1A;--act2:#FF8A3D;--ok:#35D07F;--bad:#FF6B5E;--foul:#FFC94D;
+--m-ini:#FF8A3D;--m-jog:#FF6B1A;--m-num:#E8E0CC;--m-tre:#FFC94D;--m-ele:#D8CDB4;--m-age:#FFA26B;
+--m-mai:#B9BFC7;--m-tec:#E5D7B8;--m-fis:#FFB59E;--m-mur:#F7F3E9;
+--d-ini:#23292E;--x-ini:#101315;--d-jog:#2A1D12;--x-jog:#120D09;--d-num:#23292E;--x-num:#101315;
+--d-tec:#26231B;--x-tec:#12100C;--d-fis:#2A201C;--x-fis:#130F0D;--d-tre:#29241A;--x-tre:#121009;
+--d-ele:#22271F;--x-ele:#0F120E;--d-age:#2A1E14;--x-age:#130E09;--d-mai:#20262B;--x-mai:#0E1214;
+--fd:'Oswald','Arial Narrow',Impact,sans-serif}
+/* fundo: asfalto com círculo central e linha de giz pintados */
+body{background:
+ radial-gradient(circle at 88% -120px,transparent 0 148px,rgba(247,243,233,.13) 149px 151px,transparent 152px),
+ radial-gradient(circle at 88% -120px,transparent 0 58px,rgba(247,243,233,.10) 59px 61px,transparent 62px),
+ linear-gradient(180deg,rgba(255,107,26,.07),transparent 300px),
+ repeating-linear-gradient(0deg,rgba(255,255,255,.014) 0 1px,transparent 1px 3px),
+ repeating-linear-gradient(90deg,rgba(255,255,255,.010) 0 1px,transparent 1px 4px),
+ linear-gradient(180deg,#14181B,#0E1113 420px) fixed,var(--bg)}
+#top{background:rgba(14,17,19,.92);border-bottom:2px solid rgba(247,243,233,.75);backdrop-filter:blur(8px)}
+.brand{font-family:var(--fd);text-transform:uppercase;letter-spacing:.6px;font-size:26px}
+.brand b{color:var(--act)}
+.brand img{width:36px;height:36px}
+.ib{border-radius:10px;background:var(--s1);border-color:var(--ln);color:var(--tx)}
+/* hero: meia-quadra desenhada em giz */
+.band{border:2px solid rgba(247,243,233,.55);border-radius:16px;padding:20px 18px 26px;
+ box-shadow:0 8px 0 rgba(0,0,0,.45);
+ background:
+  radial-gradient(circle at 102% 118%,transparent 0 92px,rgba(247,243,233,.35) 93px 95px,transparent 96px),
+  radial-gradient(circle at 102% 118%,transparent 0 34px,rgba(255,107,26,.20) 35px 52px,transparent 53px),
+  linear-gradient(90deg,transparent 62%,rgba(255,107,26,.13) 62% 88%,transparent 88%),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px),
+  linear-gradient(155deg,#20262B,#121619 70%)}
+.band::after{left:0;right:0;bottom:10px;height:2px;background:rgba(247,243,233,.4);transform:none;box-shadow:none;border-radius:0}
+.band .tag{background:var(--act);color:#1D0E02;border-radius:6px;transform:skewX(-8deg);text-transform:uppercase;letter-spacing:.6px;font-weight:800;box-shadow:3px 3px 0 rgba(0,0,0,.5)}
+.band h1{font-family:var(--fd);text-transform:uppercase;letter-spacing:.5px;color:var(--tx);text-shadow:3px 3px 0 rgba(0,0,0,.55)}
+.band p{color:#C9CDD2}
+.band .ill{opacity:.95}
+.band .ill [fill="#C9B8F0"],.band .ill [fill="#A9C8F5"],.band .ill [fill="#A8D8B0"]{fill:#E8E0CC}
+.band .ill [fill="#F4A672"]{fill:#FF6B1A}
+/* títulos de seção: faixa pintada */
+.sec{font-family:var(--fd);text-transform:uppercase;letter-spacing:.6px;color:var(--tx)}
+.sec::before{width:22px;height:6px;border-radius:2px;background:var(--act);transform:skewX(-18deg)}
+/* cards de prancheta */
+.card{border:1px solid rgba(247,243,233,.22);border-radius:14px;background:linear-gradient(180deg,#1D2328,#171C20);
+ box-shadow:0 6px 0 rgba(0,0,0,.38)}
+.card::before{left:14px;right:14px;top:0;bottom:auto;width:auto;height:4px;border-radius:0 0 4px 4px;background:var(--c,var(--act))}
+.card.neutral::before{display:block;background:rgba(247,243,233,.35)}
+.card h2,.card h3{font-family:var(--fd);text-transform:uppercase;letter-spacing:.5px}
+.big{font-family:var(--fd)}
+.kpi{border:1px solid rgba(247,243,233,.20);border-radius:12px;background:#14181B;box-shadow:0 5px 0 rgba(0,0,0,.38)}
+.kpi b{font-family:var(--fd);font-size:34px}
+.kpi span{text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+.li{border:1px solid rgba(247,243,233,.16);border-radius:12px;background:#171C20;box-shadow:0 4px 0 rgba(0,0,0,.32)}
+.num{border-radius:10px;background:var(--tx);color:#14181B;font-family:var(--fd);box-shadow:3px 3px 0 rgba(255,107,26,.85)}
+.pill{border-radius:6px;text-transform:uppercase;letter-spacing:.4px}
+.bar{background:#0B0E10;border:1px solid var(--ln)}
+/* botões de cartaz */
+.btn{border-radius:10px;border:1px solid rgba(247,243,233,.35);background:#20262B;font-weight:800;letter-spacing:.2px;
+ box-shadow:0 4px 0 rgba(0,0,0,.45);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.btn svg{color:var(--act)}
+.btn.pri{background:linear-gradient(180deg,var(--act2),var(--act));border-color:#FF8A3D;color:#1D0E02;
+ box-shadow:0 5px 0 #9A3D05;text-transform:uppercase;letter-spacing:.5px}
+.btn.pri:active{box-shadow:0 1px 0 #9A3D05}
+.btn.pri svg{color:#1D0E02}
+.btn.area{background:var(--tx);border-color:var(--tx);color:#14181B;box-shadow:0 5px 0 rgba(255,107,26,.9)}
+.btn.ghost{background:transparent;box-shadow:none}
+.btn.dang{color:var(--bad);border-color:rgba(255,107,94,.6);background:transparent}
+.chip{border-radius:8px;border:1px solid rgba(247,243,233,.30);background:#171C20;font-weight:700}
+.chip.on{background:var(--act);border-color:var(--act);color:#1D0E02}
+input,select,textarea{background:#0B0E10;border:1px solid var(--ln);border-radius:10px;color:var(--tx)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--act);outline-offset:1px}
+th{color:var(--mut);text-transform:uppercase;letter-spacing:.4px;font-size:12px}
+th,td{border-bottom:1px solid rgba(247,243,233,.12)}
+th:first-child,td:first-child{background:#171C20}
+/* navegação: barra de asfalto, ativo bloco laranja */
+#nav{background:rgba(11,14,16,.96);border-top:2px solid rgba(247,243,233,.75);backdrop-filter:blur(8px)}
+#nav button{border-radius:10px;color:#B9BFC7;text-transform:uppercase;letter-spacing:.4px;font-size:11px}
+#nav button.on{background:var(--act);color:#1D0E02;box-shadow:0 4px 0 #9A3D05}
+#nav button.on svg{stroke-width:2.4}
+@media(min-width:1000px){
+ #nav{background:linear-gradient(180deg,#161B1F,#0E1113);border-right:2px solid rgba(247,243,233,.55)}
+ #nav button{font-size:14px;border-radius:10px}
+}
+/* placar LED */
+.score{background:radial-gradient(90% 120% at 50% -20%,rgba(255,107,26,.16),transparent 55%),#050708;
+ border:2px solid rgba(247,243,233,.55);border-radius:16px;box-shadow:0 8px 0 rgba(0,0,0,.5)}
+.score .tm b{font-family:var(--fd);color:var(--tx);text-shadow:0 0 18px rgba(247,243,233,.25)}
+.score .tm span{color:#C9CDD2;text-transform:uppercase;letter-spacing:.5px}
+.clock{font-family:var(--fd);color:var(--act2);background:#000;border:1px solid rgba(255,138,61,.55);
+ box-shadow:inset 0 0 18px rgba(255,107,26,.25);border-radius:10px}
+.qtr{color:var(--tx);text-transform:uppercase;letter-spacing:1px}
+.fouls i{background:#23292E;border-color:var(--ln)}
+.fouls i.on{background:var(--foul);border-color:var(--foul)}
+.bonus{background:var(--act);color:#1D0E02}
+/* quinteto como camisas */
+.pl{border:1px solid rgba(247,243,233,.25);border-radius:12px;background:linear-gradient(180deg,#20262B,#15191C);
+ box-shadow:inset 0 4px 0 rgba(247,243,233,.35),0 4px 0 rgba(0,0,0,.4)}
+.pl b{font-family:var(--fd);font-size:28px}
+.pl.sel{background:linear-gradient(180deg,var(--act2),var(--act));border-color:var(--act);color:#1D0E02;
+ box-shadow:inset 0 4px 0 rgba(29,14,2,.45),0 4px 0 #9A3D05}
+.pl.sel span{color:#1D0E02;font-weight:700}
+.pl.f4{box-shadow:inset 0 -4px 0 var(--foul),0 4px 0 rgba(0,0,0,.4)}
+/* pad de lances chunky */
+.pad button{border-radius:12px;border:1px solid rgba(247,243,233,.28);border-bottom:5px solid rgba(0,0,0,.55);
+ background:#1D2328;font-family:var(--fd);letter-spacing:.4px;transition:transform .08s}
+.pad button:active{transform:translateY(3px)}
+.pad .mk{background:rgba(53,208,127,.16);border-color:rgba(53,208,127,.65)}
+.pad .ms{background:rgba(255,107,94,.13);border-color:rgba(255,107,94,.6)}
+.pad .fl{background:rgba(255,201,77,.13);border-color:rgba(255,201,77,.6)}
+.pad .sh{background:linear-gradient(180deg,var(--act2),var(--act));border-color:var(--act);color:#1D0E02}
+.pad .sh small{color:#1D0E02}
+.adv button{border:1px dashed rgba(247,243,233,.4);border-radius:10px;font-family:var(--fd)}
+.feed div{background:#101315;border:1px solid rgba(247,243,233,.10)}
+/* mapa de arremessos: asfalto e giz */
+svg.court{background:#20262B;border:2px solid rgba(247,243,233,.5);border-radius:12px}
+.court .ln{stroke:rgba(247,243,233,.75);stroke-width:1}
+.court .paint{fill:rgba(255,107,26,.20)}
+.zone{background:#14181B;border-color:rgba(247,243,233,.18);border-radius:12px}
+.zone button{border-radius:10px;background:#20262B}
+#dlg .box{background:#171C20;border:2px solid rgba(247,243,233,.4);border-radius:16px;box-shadow:0 10px 0 rgba(0,0,0,.5)}
+#toast{background:var(--tx);color:#14181B;border-radius:10px;box-shadow:4px 4px 0 rgba(255,107,26,.9)}
+/* Modo TV: telão LED */
+#tv{background:radial-gradient(80% 60% at 50% 0%,rgba(255,107,26,.18),transparent 60%),#050708}
+#tv .n{font-family:var(--fd);color:var(--tx);text-shadow:0 0 34px rgba(247,243,233,.3)}
+#tv .nm{color:#C9CDD2;text-transform:uppercase;letter-spacing:1px}
+#tv .c{font-family:var(--fd);color:var(--act2);text-shadow:0 0 26px rgba(255,107,26,.55)}
+#tv .q{color:var(--tx);text-transform:uppercase;letter-spacing:2px}
+/* conta e mural no mesmo material (especificidade acima do estilo injetado) */
+body .bsk-ov{background:radial-gradient(circle at 90% -100px,transparent 0 130px,rgba(247,243,233,.12) 131px 133px,transparent 134px),linear-gradient(180deg,#161B1F,#0E1113 55%);color:var(--tx)}
+body .bsk-card{border-radius:14px;background:linear-gradient(180deg,#1D2328,#171C20);border:1px solid rgba(247,243,233,.22);box-shadow:0 6px 0 rgba(0,0,0,.38)}
+body .bsk-pf{border-radius:14px;background:linear-gradient(160deg,#20262B,#121619);box-shadow:0 6px 0 rgba(0,0,0,.42)}
+body .bsk-btn{border-radius:10px;background:#20262B;border-color:rgba(247,243,233,.35);color:var(--tx);box-shadow:0 4px 0 rgba(0,0,0,.45)}
+body .bsk-btn.pri{background:linear-gradient(180deg,var(--act2),var(--act));color:#1D0E02;box-shadow:0 5px 0 #9A3D05;text-transform:uppercase;letter-spacing:.4px}
+body .bsk-btn.ar{background:var(--tx);color:#14181B;box-shadow:0 5px 0 rgba(255,107,26,.9)}
+body .bsk-post{background:#171C20;border-color:rgba(247,243,233,.14);border-radius:12px}
+body .bsk-chip{border-radius:8px}
+body .bsk-code{background:#050708;color:var(--act2)}
+/* entrada em cascata (respeita prefers-reduced-motion já existente) */
+@keyframes b5rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.band,.card,.kpi,.li,.score{animation:b5rise .35s ease both}
+.grid>.card:nth-child(2),.kpis>.kpi:nth-child(2){animation-delay:.05s}
+.grid>.card:nth-child(3),.kpis>.kpi:nth-child(3){animation-delay:.1s}
+.grid>.card:nth-child(4),.kpis>.kpi:nth-child(4){animation-delay:.15s}
+@media print{body{background:#fff}.band,.card,.kpi,.li{box-shadow:none}.band{border-color:#ccc;background:#fff}.band h1{color:#111;text-shadow:none}.band p{color:#444}}
 </style>
 </head>
 <body data-area="ini">
@@ -948,21 +1095,21 @@ load();render();
 }
 
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){const had=!!navigator.serviceWorker.controller;let done=false;if(had)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(done)return;done=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}))}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer></script>
 <script>
 window.BSK_CFG={app:'b5',nome:'Basket5',nomeHtml:'Basket<b>5</b>',
- bg:'#0F131B',bg2:'#1C2233',act:'#F4A672',act2:'#F8BE93',fb:"Manrope,system-ui,sans-serif",fd:"'Barlow Condensed','Arial Narrow',Impact,sans-serif",
- mur:{c:'#7FDCEB',d:'#1A7F95',x:'#072C35'},headerSlot:'#bMore',
+ bg:'#0E1113',bg2:'#1B2024',act:'#FF6B1A',act2:'#FF8A3D',fb:"Manrope,system-ui,sans-serif",fd:"'Oswald','Arial Narrow',Impact,sans-serif",
+ mur:{c:'#FF8A3D',d:'#3A2415',x:'#171310'},headerSlot:'#bMore',
  tipos:{time:'time',clube:'clube'},
  exemplo:{time:'Ex.: Leões Sub-17',clube:'Ex.: Ginásio Municipal'},
  exConv:'Ex.: Jogo contra o Atlético. Chegar 1 h antes com uniforme azul',
  perfis:[
-  {k:'comissao',n:'Comissão técnica',curto:'Comissão',d:'Treinador, auxiliar, preparador físico ou estatístico. Scout, números e planejamento',i:'whistle',c:'#C9B8F0',cria:'time',
+  {k:'comissao',n:'Comissão técnica',curto:'Comissão',d:'Treinador, auxiliar, preparador físico ou estatístico. Scout, números e planejamento',i:'whistle',c:'#FF8A3D',cria:'time',
    funcoes:[['tec','Treinador'],['aux','Auxiliar técnico'],['pf','Preparador físico'],['est','Estatístico (scout)']],tabs:['ini','jog','num','tec','fis','mur']},
-  {k:'jogador',n:'Jogador',curto:'Jogador',d:'Recebe convocações e avisos do técnico, confirma presença e vê os seus números',i:'user',c:'#A9C8F5',tabs:['mur','num','fis']},
-  {k:'torcedor',n:'Torcedor ou família',curto:'Torcedor',d:'Acompanha o time, os jogos e os avisos',i:'heart',c:'#EFB0C9',tabs:['mur','jog','num']},
-  {k:'clube',n:'Clube ou ginásio',curto:'Clube',d:'Organiza a agenda da quadra e fala com os times',i:'store',c:'#E6D2A8',cria:'clube',tabs:['mur','ini','jog','num']}],
+  {k:'jogador',n:'Jogador',curto:'Jogador',d:'Recebe convocações e avisos do técnico, confirma presença e vê os seus números',i:'user',c:'#E8E0CC',tabs:['mur','num','fis']},
+  {k:'torcedor',n:'Torcedor ou família',curto:'Torcedor',d:'Acompanha o time, os jogos e os avisos',i:'heart',c:'#FFB59E',tabs:['mur','jog','num']},
+  {k:'clube',n:'Clube ou ginásio',curto:'Clube',d:'Organiza a agenda da quadra e fala com os times',i:'store',c:'#FFC94D',cria:'clube',tabs:['mur','ini','jog','num']}],
  rerender:()=>{B5.render()},go:t=>B5.go(t),
  onGroup:g=>{B5.setTeam(g)}};
 </script>
