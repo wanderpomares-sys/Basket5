@@ -18,8 +18,8 @@ function passes(){const m={};for(const g of S.games)for(const e of g.ev)if(e.k==
 const sn=id=>esc(P(id).num)+' '+esc(P(id).nome.split(' ')[0]);
 function tecPainel(){const lq=lineups()[0],pa=passes()[0];const next=S.plans.filter(p=>!p.done).sort((a,b)=>a.data.localeCompare(b.data))[0];
  const ss=S.shots.slice(-3);const c=ss.reduce((a,x)=>a+x.z.reduce((b,z)=>b+z.c,0),0),t=ss.reduce((a,x)=>a+x.z.reduce((b,z)=>b+z.t,0),0);
- const card=(sub,title,body,btn)=>`<div class="card"><h3>${title}</h3><div class="mut sm" style="min-height:40px">${body}</div><button class="btn full" data-go="tec:${sub}" style="margin-top:10px">${btn}</button></div>`;
- return`<div class="grid">${card('plano','Próximo treino',next?`${fdate(next.data)} · ${esc(next.nome)} · ${next.blocks.reduce((a,b)=>a+(+b.min||0),0)} min`:'Nenhum treino planejado.','Abrir plano de treino')}
+ const card=(sub,title,body,btn)=>`<div class="card"><h3>${title}</h3><div class="mut sm">${body}</div><button class="btn full" data-go="tec:${sub}" style="margin-top:10px">${btn}</button></div>`;
+ return`<div class="grid mini">${card('plano','Próximo treino',next?`${fdate(next.data)} · ${esc(next.nome)} · ${next.blocks.reduce((a,b)=>a+(+b.min||0),0)} min`:'Nenhum treino planejado.','Abrir plano de treino')}
 ${card('quint','Melhor quinteto',lq?`${lq.ids.map(id=>esc(P(id).num)).join(' · ')} · saldo ${lq.pf-lq.pc>0?'+':''}${lq.pf-lq.pc}`:'Aparece depois de jogos marcados.','Ver quintetos')}
 ${card('passes','Dupla que mais combina',pa?`${sn(pa.a)} → ${sn(pa.b)} · ${pa.n} cestas`:'Marque assistências no modo completo.','Ver passes')}
 ${card('arr','Arremesso no treino',t?`${pct(c,t)} nas últimas ${ss.length} séries`:'Nenhuma série ainda.','Abrir planilha')}
@@ -97,15 +97,15 @@ function hStatus(w){const hist=S.well.filter(x=>x.pid===w.pid&&x.data<w.data).so
 function weekChange(){const w=weeks();if(w.length<2)return null;const cur=w[w.length-1].carga;const prev=w.slice(-5,-1);const m=prev.reduce((a,b)=>a+b.carga,0)/prev.length;return m?Math.round((cur-m)/m*100):null}
 function fisPainel(){const td=S.well.filter(w=>w.data===lastWellDay());const al=td.filter(w=>hStatus(w)[0]==='bad');const out=S.inj.filter(x=>x.status!=='liberado');const wc=weekChange();
  const prevN=S.prev.filter(d=>d>=today7()).length;
- const card=(sub,title,body,btn)=>`<div class="card"><h3>${title}</h3><div class="mut sm" style="min-height:40px">${body}</div><button class="btn full" data-go="fis:${sub}" style="margin-top:10px">${btn}</button></div>`;
+ const card=(sub,title,body,btn)=>`<div class="card"><h3>${title}</h3><div class="mut sm">${body}</div><button class="btn full" data-go="fis:${sub}" style="margin-top:10px">${btn}</button></div>`;
  return`<div class="kpis"><div class="kpi"><b style="color:${al.length?'var(--bad)':'var(--ok)'}">${al.length}</b><span>em atenção na prontidão</span></div><div class="kpi"><b>${out.length}</b><span>afastados agora</span></div><div class="kpi"><b>${wc==null?'–':(wc>0?'+':'')+wc+'%'}</b><span>carga da semana × média de 4</span></div><div class="kpi"><b>${prevN}</b><span>aquecimentos nos últimos 7 dias</span></div></div>
-<div class="grid" style="margin-top:12px">${card('pront','Prontidão',al.length?al.map(w=>sn(w.pid)).join(', ')+' fora do normal':td.length?'Todos dentro do normal deles.':'Ninguém respondeu ainda.','Registrar prontidão')}
+<div class="grid mini" style="margin-top:12px">${card('pront','Prontidão',al.length?al.map(w=>sn(w.pid)).join(', ')+' fora do normal':td.length?'Todos dentro do normal deles.':'Ninguém respondeu ainda.','Registrar prontidão')}
 ${card('les','Afastados',out.length?out.map(x=>sn(x.pid)+' · '+esc(x.parte)).join('<br>'):'Ninguém afastado.','Abrir lesões')}
 ${card('aval','Avaliações',S.tests.length?'Última bateria em '+fdate(S.tests.map(t=>t.data).sort().pop()):'Nenhum teste ainda.','Abrir avaliações')}
 ${card('prev','Prevenção','Aquecimento neuromuscular de 15 minutos, antes de todo treino.','Abrir prevenção')}</div>`}
 const lastWellDay=()=>S.well.map(w=>w.data).sort().pop()||today();
 function fisPront(){const day=V.wday||lastWellDay();const td=S.well.filter(w=>w.data===day);const miss=act().filter(p=>!td.some(w=>w.pid===p.id));
- const W=V.well||{pid:miss[0]?miss[0].id:(act()[0]||{}).id,sono:2,est:2,fad:2,dor:2};
+ let W=V.well;if(!W){const pid=miss[0]?miss[0].id:(act()[0]||{}).id;const ex=td.find(w=>w.pid===pid);W=ex?{pid,sono:ex.sono,est:ex.est,fad:ex.fad,dor:ex.dor}:{pid,sono:2,est:2,fad:2,dor:2};V.well=W}
  const row=(k,lab,low,high)=>`<div style="margin:10px 0"><div class="row sb sm"><b>${lab}</b><span class="mut">1 ${low} · 7 ${high}</span></div><div class="chips" style="margin-top:6px">${[1,2,3,4,5,6,7].map(n=>`<button class="chip ${W[k]===n?'on':''}" data-wk="${k}:${n}" style="min-width:40px">${n}</button>`).join('')}</div></div>`;
  return`<div class="card" style="--c:var(--act)"><div class="fg"><label class="f">Dia<input id="wDay" type="date" value="${day}"></label><label class="f">Atleta<select id="wPid">${act().map(p=>`<option value="${p.id}" ${W.pid===p.id?'selected':''}>${esc(p.num)} ${esc(p.nome)}${td.some(w=>w.pid===p.id)?' ✓':''}</option>`).join('')}</select></label></div>
 ${row('sono','Sono','muito bom','muito ruim')}${row('est','Estresse','nenhum','muito alto')}${row('fad','Cansaço','nenhum','muito alto')}${row('dor','Dor muscular','nenhuma','muito forte')}
@@ -128,12 +128,12 @@ const TST=[['salto','Salto vertical','cm',1],['sp20','Sprint 20 m','s',-1],['sp2
 function fisAval(){const pid=V.apid||(act()[0]||{}).id;const mine=S.tests.filter(t=>t.pid===pid).sort((a,b)=>a.data.localeCompare(b.data));const L=mine[mine.length-1],Pv=mine[mine.length-2];
  const teamAvg=k=>{const v=act().map(p=>{const t=S.tests.filter(x=>x.pid===p.id&&x[k]!=null&&x[k]!=='').sort((a,b)=>b.data.localeCompare(a.data))[0];return t?+t[k]:null}).filter(v=>v!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
  return`<div class="card"><label class="f">Atleta<select id="aPid">${act().map(p=>`<option value="${p.id}" ${pid===p.id?'selected':''}>${esc(p.num)} ${esc(p.nome)}</option>`).join('')}</select></label>
-<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Teste</th><th>Último</th><th>Anterior</th><th>Mudança</th><th>Média do time</th></tr></thead><tbody>
-${TST.map(([k,n,u,dir])=>{const a=L&&L[k]!==''&&L[k]!=null?+L[k]:null,b=Pv&&Pv[k]!==''&&Pv[k]!=null?+Pv[k]:null;const dlt=a!=null&&b!=null?a-b:null;const good=dlt==null||dir===0?null:dlt*dir>0;const tm=teamAvg(k);
- return`<tr><td>${n}</td><td><b>${a!=null?String(a).replace('.',','):'–'}</b> ${a!=null?u:''}</td><td>${b!=null?String(b).replace('.',','):'–'}</td><td style="color:${good==null?'inherit':good?'var(--ok)':'var(--bad)'}">${dlt==null?'–':(good?'▲ ':'▼ ')+(dlt>0?'+':'')+d1(dlt)}</td><td>${tm!=null?d1(tm):'–'}</td></tr>`}).join('')}</tbody></table></div>
-<p class="note">▲ verde é melhora (salto e Yo-Yo maiores, tempos menores). ${L?'Última bateria em '+fdate(L.data)+'.':''}</p></div>
+<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Teste</th><th>Agora</th><th>Mudou</th><th>Time</th></tr></thead><tbody>
+${TST.map(([k,n,u,dir])=>{const a=L&&L[k]!==''&&L[k]!=null?+L[k]:null,b=Pv&&Pv[k]!==''&&Pv[k]!=null?+Pv[k]:null;const dc=u==='s'?2:0;const fm=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:dc,maximumFractionDigits:dc});const dlt=a!=null&&b!=null?+(a-b).toFixed(dc):null;const good=dlt==null||dir===0||dlt===0?null:dlt*dir>0;const tm=teamAvg(k);
+ return`<tr><td>${n} <span class="mut">${u}</span></td><td><b>${a!=null?fm(a):'–'}</b></td><td style="color:${good==null?'var(--mut)':good?'var(--ok)':'var(--bad)'}">${dlt==null?'–':dlt===0?'igual':(dlt>0?'+':'')+fm(dlt)}</td><td>${tm!=null?fm(tm):'–'}</td></tr>`}).join('')}</tbody></table></div>
+<p class="note">Verde é melhora: salto e Yo-Yo maiores, tempos menores. Time é a média do elenco. ${L?'Última bateria em '+fdate(L.data)+'.':''}</p></div>
 <form class="card" id="fTest" style="margin-top:12px;--c:var(--act)"><h3>Nova bateria</h3><div class="fg"><label class="f">Data<input id="tData" type="date" value="${today()}"></label>${TST.map(([k,n,u])=>`<label class="f">${n} (${u})<input id="t_${k}" type="number" step="0.01" min="0" inputmode="decimal"></label>`).join('')}</div><button class="btn pri full" style="margin-top:12px">Salvar bateria</button>
-<p class="note">Uma bateria só de salto já basta; um estudo de 2025 com atletas de base (Calle e colegas) sugere usar um teste de salto e versões com bola para velocidade e agilidade, que se parecem mais com o jogo.</p></form>`}
+<p class="note">Preencha só os testes que fez. Um estudo de 2025 com atletas de base (Calle e colegas) sugere usar um teste de salto e versões com bola para velocidade e agilidade, que se parecem mais com o jogo.</p></form>`}
 const PARTES=['Tornozelo','Joelho','Coxa (posterior)','Coxa (anterior)','Lombar','Ombro','Mão ou dedo','Pé','Outra'];
 function fisLes(){const act2=S.inj.filter(x=>x.status!=='liberado').sort((a,b)=>a.data.localeCompare(b.data)),old=S.inj.filter(x=>x.status==='liberado');
  const days=x=>{if(!x.volta)return'';const d=Math.round((new Date(x.volta+'T12:00')-new Date(today()+'T12:00'))/864e5);return d>0?`volta em ${d} dias`:d===0?'volta hoje':`previsão passou há ${-d} dias`};
@@ -156,9 +156,24 @@ function viewCompare(){const ids=act().map(p=>p.id);V.cmp=V.cmp||[ids[0],ids[1]]
 ${row('Pontos',s=>s.pts/s.g,d1)}${row('Rebotes',s=>reb(s)/s.g,d1)}${row('Assistências',s=>s.as/s.g,d1)}${row('Roubos',s=>s.rb/s.g,d1)}${row('Aproveitamento real (TS%)',s=>ts(s)*100,v=>Math.round(v)+'%')}${row('De 3 pontos',s=>s.tpa?s.tpm/s.tpa*100:0,v=>Math.round(v)+'%')}${row('Eficiência',s=>eff(s)/s.g,d1)}${row('+/- total',s=>Math.max(0,s.pm),v=>Math.round(v))}</div>
 <button class="btn" data-go="num" style="margin-top:12px">Voltar aos números</button>`}
 
+
+/* ---------- vídeo do jogo: lances ligados ao YouTube ---------- */
+const ytId=u=>{const m=/(?:youtu\.be\/|v=|\/live\/|\/shorts\/|\/embed\/)([A-Za-z0-9_-]{11})/.exec(u||'');return m?m[1]:null};
+const HL={'2c':'Cesta de 2','3c':'Cesta de 3','tc':'Toco','rb':'Roubo de bola'};
+function highlights(g){if(!g.vidT0)return[];return g.ev.filter(e=>HL[e.k]&&e.w&&e.p).map(e=>({e,sec:Math.max(0,Math.round((e.w-g.vidT0)/1000)-6)}))}
+const ytUrl=(id,sec)=>`https://www.youtube.com/watch?v=${id}&t=${sec}s`;
+function vidCard(g){const hl=highlights(g);
+ return`<div class="card" style="margin-top:12px;--c:var(--m-jog)"><h3>Vídeo do jogo e melhores lances</h3>
+${!g.vidT0?`<p class="mut sm" style="margin:0">No jogo ao vivo, toque em "Começou a filmar" quando ligar a câmera ou a live do YouTube no celular. Depois cole o link aqui e cada cesta, toco e roubo vira um atalho para o momento certo do vídeo.</p>`
+:`<form id="fVid" class="row" style="margin-bottom:10px"><input id="vidUrl" placeholder="Cole o link do YouTube do jogo" value="${g.vid?'https://youtu.be/'+esc(g.vid):''}" style="flex:1"><button class="btn area">Salvar link</button></form>
+${g.vid?`<div class="list">${hl.slice(0,20).map(h=>`<a class="li" style="text-decoration:none;color:inherit" href="${ytUrl(g.vid,h.sec)}" target="_blank" rel="noopener"><div class="num" style="font-size:14px">▶</div><div class="grow"><b>${esc(HL[h.e.k])} · ${esc(P(h.e.p).num)} ${esc(P(h.e.p).nome.split(' ')[0])}</b><div class="sm mut">${h.e.q}º período · ${mmss(h.e.c)} no relógio</div></div></a>`).join('')||'<p class="mut">Nenhum lance marcado depois do início da filmagem.</p>'}</div>`:`<p class="mut sm" style="margin:0">${hl.length} lances já estão marcados no tempo do vídeo. Falta só colar o link.</p>`}`}
+</div>`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-x="vidstart"]');if(!t)return;const g=curGame();if(!g)return;g.vidT0=Date.now();save();render();toast('Vídeo sincronizado. Os lances agora ficam marcados no tempo do vídeo')});
+document.addEventListener('submit',e=>{if(e.target.id!=='fVid')return;e.preventDefault();const id=ytId($('#vidUrl').value);if(!id){toast('Esse link não parece do YouTube');return}const g=curGame();g.vid=id;save();render();toast('Link salvo')},true);
+
 /* ---------- link do relatório para pais e atletas (sem servidor) ---------- */
 function shareLink(g){const m=playerStats(g);const[a,b]=score(g);const ids=Object.keys(m).filter(id=>m[id].g).sort((x,y)=>m[y].pts-m[x].pts);
- const o={v:1,t:S.team.nome,a:g.adv,d:g.data,c:g.comp||'',s:[a,b],q:qScores(g),p:ids.map(id=>{const s=m[id];return[P(id).num,P(id).nome,Math.round(s.min/60),s.pts,s.fgm,s.fga,s.tpm,s.tpa,s.ftm,s.fta,reb(s),s.as,s.rb,s.tc,s.pe,s.fc,s.pm]}),r:recap(g)};
+ const o={v:1,t:S.team.nome,a:g.adv,d:g.data,c:g.comp||'',s:[a,b],q:qScores(g),p:ids.map(id=>{const s=m[id];return[P(id).num,P(id).nome,Math.round(s.min/60),s.pts,s.fgm,s.fga,s.tpm,s.tpa,s.ftm,s.fta,reb(s),s.as,s.rb,s.tc,s.pe,s.fc,s.pm]}),r:recap(g),y:g.vid||'',h:g.vid?highlights(g).slice(0,12).map(h=>[HL[h.e.k]+' · '+P(h.e.p).num+' '+P(h.e.p).nome.split(' ')[0],h.sec]):[]};
  const b64=btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
  return location.origin+location.pathname+'#r='+b64}
 function readShared(){const h=location.hash;if(!h.startsWith('#r='))return null;try{const s=h.slice(3).replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(escape(atob(s))))}catch(e){return null}}
@@ -167,6 +182,7 @@ function viewShared(o){document.body.dataset.area='jog';$('#nav').style.display=
 <div class="card" style="--c:var(--act)"><h3>Resumo do jogo</h3><p style="margin:0">${esc(o.r)}</p></div>
 <h2 class="sec">Box score</h2><div class="card neutral" style="padding:8px"><div class="scroll"><table><thead><tr><th>Atleta</th><th>Min</th><th>Pts</th><th>Arr.</th><th>3 pts</th><th>LL</th><th>Reb</th><th>Ast</th><th>Rou</th><th>Toc</th><th>Per</th><th>Flt</th><th>+/-</th></tr></thead><tbody>
 ${o.p.map(r=>`<tr><td>${esc(r[0])} ${esc(String(r[1]).split(' ')[0])}</td><td>${r[2]}</td><td><b>${r[3]}</b></td><td>${r[4]}/${r[5]}</td><td>${r[6]}/${r[7]}</td><td>${r[8]}/${r[9]}</td><td>${r[10]}</td><td>${r[11]}</td><td>${r[12]}</td><td>${r[13]}</td><td>${r[14]}</td><td>${r[15]}</td><td>${r[16]>0?'+':''}${r[16]}</td></tr>`).join('')}</tbody></table></div></div>
+${o.y&&o.h&&o.h.length?`<h2 class="sec">Melhores lances</h2><div class="list">${o.h.map(h=>`<a class="li" style="text-decoration:none;color:inherit" href="${ytUrl(o.y,+h[1])}" target="_blank" rel="noopener"><div class="num" style="font-size:14px">▶</div><div class="grow"><b>${esc(h[0])}</b></div></a>`).join('')}</div>`:''}
 <p class="note">Relatório compartilhado pelo técnico pelo Basket5. Só leitura.</p><a class="btn pri" href="${location.pathname}" style="text-decoration:none;margin-top:10px">Abrir o Basket5</a>`}
 
 /* ---------- ações dos módulos ---------- */
@@ -219,3 +235,4 @@ function svgPt(svg,e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.client
 document.addEventListener('pointerdown',e=>{const svg=e.target.closest('#board');if(!svg||V.bmode!=='mover')return;const g=e.target.closest('[data-pk]');if(!g)return;e.preventDefault();drag={k:g.dataset.pk,svg};svg.setPointerCapture&&svg.setPointerCapture(e.pointerId)});
 document.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=svgPt(drag.svg,e);const set=drag.k[0]==='o'?V.board.of:V.board.def;set[drag.k]=[x,y];const g=drag.svg.querySelector(`[data-pk="${drag.k}"]`);if(g)g.outerHTML=boardSVG(V.board).match(new RegExp(`<g data-pk="${drag.k}"[\\s\\S]*?</g>`))[0]});
 document.addEventListener('pointerup',e=>{if(drag){drag=null;render();return}const svg=e.target.closest('#board');if(!svg||V.bmode==='mover')return;const p=svgPt(svg,e);if(!V.arrowStart){V.arrowStart=p;render();return}V.board.arrows.push([...V.arrowStart,...p,V.bmode==='passe'?1:0]);V.arrowStart=null;render()});
+
