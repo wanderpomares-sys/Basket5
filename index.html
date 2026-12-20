@@ -175,6 +175,8 @@ svg.court{width:100%;max-width:440px;margin:0 auto;height:auto;display:block;bor
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 details summary{cursor:pointer;font-weight:700}
 #board{touch-action:none}
+.chips.scroll{scrollbar-width:none}.chips.scroll::-webkit-scrollbar{display:none}
+.grid.mini{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}.grid.mini .card{padding:14px}.grid.mini .btn{min-height:40px;padding:8px 12px}
 @media print{body{background:#fff;color:#111}#top,#nav,.btn,.chips,#toast,.ill{display:none!important}.card,.band,.kpi{background:#fff!important;border-color:#ccc!important;color:#111}th:first-child,td:first-child{background:#fff}.mut,.note,th,.kpi span{color:#444!important}svg.court{background:#f3f3f3}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:600px){table{font-size:13px}}
@@ -602,8 +604,8 @@ function passes(){const m={};for(const g of S.games)for(const e of g.ev)if(e.k==
 const sn=id=>esc(P(id).num)+' '+esc(P(id).nome.split(' ')[0]);
 function tecPainel(){const lq=lineups()[0],pa=passes()[0];const next=S.plans.filter(p=>!p.done).sort((a,b)=>a.data.localeCompare(b.data))[0];
  const ss=S.shots.slice(-3);const c=ss.reduce((a,x)=>a+x.z.reduce((b,z)=>b+z.c,0),0),t=ss.reduce((a,x)=>a+x.z.reduce((b,z)=>b+z.t,0),0);
- const card=(sub,title,body,btn)=>`<div class="card"><h3>${title}</h3><div class="mut sm" style="min-height:40px">${body}</div><button class="btn full" data-go="tec:${sub}" style="margin-top:10px">${btn}</button></div>`;
- return`<div class="grid">${card('plano','Próximo treino',next?`${fdate(next.data)} · ${esc(next.nome)} · ${next.blocks.reduce((a,b)=>a+(+b.min||0),0)} min`:'Nenhum treino planejado.','Abrir plano de treino')}
+ const card=(sub,title,body,btn)=>`<div class="card"><h3>${title}</h3><div class="mut sm">${body}</div><button class="btn full" data-go="tec:${sub}" style="margin-top:10px">${btn}</button></div>`;
+ return`<div class="grid mini">${card('plano','Próximo treino',next?`${fdate(next.data)} · ${esc(next.nome)} · ${next.blocks.reduce((a,b)=>a+(+b.min||0),0)} min`:'Nenhum treino planejado.','Abrir plano de treino')}
 ${card('quint','Melhor quinteto',lq?`${lq.ids.map(id=>esc(P(id).num)).join(' · ')} · saldo ${lq.pf-lq.pc>0?'+':''}${lq.pf-lq.pc}`:'Aparece depois de jogos marcados.','Ver quintetos')}
 ${card('passes','Dupla que mais combina',pa?`${sn(pa.a)} → ${sn(pa.b)} · ${pa.n} cestas`:'Marque assistências no modo completo.','Ver passes')}
 ${card('arr','Arremesso no treino',t?`${pct(c,t)} nas últimas ${ss.length} séries`:'Nenhuma série ainda.','Abrir planilha')}
@@ -681,15 +683,15 @@ function hStatus(w){const hist=S.well.filter(x=>x.pid===w.pid&&x.data<w.data).so
 function weekChange(){const w=weeks();if(w.length<2)return null;const cur=w[w.length-1].carga;const prev=w.slice(-5,-1);const m=prev.reduce((a,b)=>a+b.carga,0)/prev.length;return m?Math.round((cur-m)/m*100):null}
 function fisPainel(){const td=S.well.filter(w=>w.data===lastWellDay());const al=td.filter(w=>hStatus(w)[0]==='bad');const out=S.inj.filter(x=>x.status!=='liberado');const wc=weekChange();
  const prevN=S.prev.filter(d=>d>=today7()).length;
- const card=(sub,title,body,btn)=>`<div class="card"><h3>${title}</h3><div class="mut sm" style="min-height:40px">${body}</div><button class="btn full" data-go="fis:${sub}" style="margin-top:10px">${btn}</button></div>`;
+ const card=(sub,title,body,btn)=>`<div class="card"><h3>${title}</h3><div class="mut sm">${body}</div><button class="btn full" data-go="fis:${sub}" style="margin-top:10px">${btn}</button></div>`;
  return`<div class="kpis"><div class="kpi"><b style="color:${al.length?'var(--bad)':'var(--ok)'}">${al.length}</b><span>em atenção na prontidão</span></div><div class="kpi"><b>${out.length}</b><span>afastados agora</span></div><div class="kpi"><b>${wc==null?'–':(wc>0?'+':'')+wc+'%'}</b><span>carga da semana × média de 4</span></div><div class="kpi"><b>${prevN}</b><span>aquecimentos nos últimos 7 dias</span></div></div>
-<div class="grid" style="margin-top:12px">${card('pront','Prontidão',al.length?al.map(w=>sn(w.pid)).join(', ')+' fora do normal':td.length?'Todos dentro do normal deles.':'Ninguém respondeu ainda.','Registrar prontidão')}
+<div class="grid mini" style="margin-top:12px">${card('pront','Prontidão',al.length?al.map(w=>sn(w.pid)).join(', ')+' fora do normal':td.length?'Todos dentro do normal deles.':'Ninguém respondeu ainda.','Registrar prontidão')}
 ${card('les','Afastados',out.length?out.map(x=>sn(x.pid)+' · '+esc(x.parte)).join('<br>'):'Ninguém afastado.','Abrir lesões')}
 ${card('aval','Avaliações',S.tests.length?'Última bateria em '+fdate(S.tests.map(t=>t.data).sort().pop()):'Nenhum teste ainda.','Abrir avaliações')}
 ${card('prev','Prevenção','Aquecimento neuromuscular de 15 minutos, antes de todo treino.','Abrir prevenção')}</div>`}
 const lastWellDay=()=>S.well.map(w=>w.data).sort().pop()||today();
 function fisPront(){const day=V.wday||lastWellDay();const td=S.well.filter(w=>w.data===day);const miss=act().filter(p=>!td.some(w=>w.pid===p.id));
- const W=V.well||{pid:miss[0]?miss[0].id:(act()[0]||{}).id,sono:2,est:2,fad:2,dor:2};
+ let W=V.well;if(!W){const pid=miss[0]?miss[0].id:(act()[0]||{}).id;const ex=td.find(w=>w.pid===pid);W=ex?{pid,sono:ex.sono,est:ex.est,fad:ex.fad,dor:ex.dor}:{pid,sono:2,est:2,fad:2,dor:2};V.well=W}
  const row=(k,lab,low,high)=>`<div style="margin:10px 0"><div class="row sb sm"><b>${lab}</b><span class="mut">1 ${low} · 7 ${high}</span></div><div class="chips" style="margin-top:6px">${[1,2,3,4,5,6,7].map(n=>`<button class="chip ${W[k]===n?'on':''}" data-wk="${k}:${n}" style="min-width:40px">${n}</button>`).join('')}</div></div>`;
  return`<div class="card" style="--c:var(--act)"><div class="fg"><label class="f">Dia<input id="wDay" type="date" value="${day}"></label><label class="f">Atleta<select id="wPid">${act().map(p=>`<option value="${p.id}" ${W.pid===p.id?'selected':''}>${esc(p.num)} ${esc(p.nome)}${td.some(w=>w.pid===p.id)?' ✓':''}</option>`).join('')}</select></label></div>
 ${row('sono','Sono','muito bom','muito ruim')}${row('est','Estresse','nenhum','muito alto')}${row('fad','Cansaço','nenhum','muito alto')}${row('dor','Dor muscular','nenhuma','muito forte')}
