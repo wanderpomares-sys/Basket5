@@ -180,6 +180,36 @@ details summary{cursor:pointer;font-weight:700}
 @media print{body{background:#fff;color:#111}#top,#nav,.btn,.chips,#toast,.ill{display:none!important}.card,.band,.kpi{background:#fff!important;border-color:#ccc!important;color:#111}th:first-child,td:first-child{background:#fff}.mut,.note,th,.kpi span{color:#444!important}svg.court{background:#f3f3f3}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:600px){table{font-size:13px}}
+
+/* identidade por área: cada aba com topo, fundo e botões na sua cor */
+:root{--d-ini:#7A6232;--x-ini:#2B2210;--d-jog:#2F7A45;--x-jog:#0E2B18;--d-num:#2D5BA8;--x-num:#0F2447;--d-tec:#5B45A8;--x-tec:#221946;--d-fis:#A33D6A;--x-fis:#3B1326;
+--d-tre:#8A6E12;--x-tre:#2E2408;--d-ele:#1F7C73;--x-ele:#0A2B28;--d-age:#A2532C;--x-age:#38190B;--d-mai:#4A5D80;--x-mai:#18202F;--ad:var(--d-ini);--ax:var(--x-ini)}
+body[data-area=ini]{--ad:var(--d-ini);--ax:var(--x-ini)}body[data-area=jog]{--ad:var(--d-jog);--ax:var(--x-jog)}body[data-area=num]{--ad:var(--d-num);--ax:var(--x-num)}body[data-area=tec]{--ad:var(--d-tec);--ax:var(--x-tec)}body[data-area=fis]{--ad:var(--d-fis);--ax:var(--x-fis)}body[data-area=tre]{--ad:var(--d-tre);--ax:var(--x-tre)}body[data-area=ele]{--ad:var(--d-ele);--ax:var(--x-ele)}body[data-area=age]{--ad:var(--d-age);--ax:var(--x-age)}body[data-area=mai]{--ad:var(--d-mai);--ax:var(--x-mai)}
+body{background:radial-gradient(120% 34% at 50% -6%,color-mix(in srgb,var(--area) 20%,transparent),transparent 70%) fixed,var(--bg)}
+#top{background:linear-gradient(180deg,color-mix(in srgb,var(--ax) 75%,var(--bg)),color-mix(in srgb,var(--bg) 88%,transparent));border-bottom:2px solid color-mix(in srgb,var(--area) 55%,transparent)}
+.band{padding-bottom:34px;border:1px solid color-mix(in srgb,var(--area) 55%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 24px 44px -26px color-mix(in srgb,var(--ad) 80%,#000);
+background:repeating-linear-gradient(-45deg,rgba(255,255,255,.035) 0 2px,transparent 2px 12px),radial-gradient(90% 130% at 100% 0%,color-mix(in srgb,var(--area) 48%,transparent),transparent 60%),linear-gradient(150deg,var(--ad),var(--ax))}
+.band::after{content:"";position:absolute;left:-20px;right:35%;bottom:14px;height:6px;border-radius:6px;background:var(--area);transform:skewX(-30deg);box-shadow:0 -11px 0 -2px color-mix(in srgb,var(--area) 45%,transparent);pointer-events:none}
+.band p{color:rgba(255,255,255,.84)}
+.band h1{text-shadow:0 2px 16px rgba(0,0,0,.35)}
+.band .tag{box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
+.sec{color:var(--area)}
+.sec::before{width:16px;height:5px;border-radius:3px;transform:skewX(-25deg)}
+.card{box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 18px 34px -24px rgba(0,0,0,.8)}
+.card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--c,var(--area))}
+.card.neutral::before{display:none}
+.btn{border-color:color-mix(in srgb,var(--bc,var(--area)) 38%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--bc,var(--area)) 17%,var(--s2)),color-mix(in srgb,var(--bc,var(--area)) 7%,var(--s2)))}
+.btn svg{color:var(--bc,var(--area))}
+.btn.pri svg,.btn.area svg{color:currentColor}
+.btn.pri{background:linear-gradient(180deg,var(--act2),var(--act));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 24px -10px var(--act)}
+.btn.dang{--bc:var(--bad)}
+.btn.ghost{background:transparent}
+.kpi{border-color:color-mix(in srgb,var(--area) 28%,var(--ln));background:radial-gradient(120% 100% at 100% 0%,color-mix(in srgb,var(--area) 18%,transparent),transparent 60%),var(--bg2)}
+.li{background:linear-gradient(90deg,color-mix(in srgb,var(--area) 9%,transparent),transparent 55%),var(--s1);border-color:color-mix(in srgb,var(--area) 20%,var(--ln))}
+.chip{border-color:color-mix(in srgb,var(--area) 30%,var(--ln))}
+#nav{border-top:2px solid color-mix(in srgb,var(--area) 45%,transparent)}
+#nav button.on{box-shadow:0 8px 20px -10px var(--nc)}
+@media print{.band::after,.card::before{display:none}}
 </style>
 </head>
 <body data-area="ini">
