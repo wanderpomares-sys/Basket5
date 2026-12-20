@@ -228,6 +228,7 @@ const POS={A:'Armador',L:'Ala',AP:'Ala-pivô',P:'Pivô'};
 const blank=()=>({v:1,team:null,players:[],staff:[],games:[],agenda:[],shots:[],loads:[],demo:false,cfg:{modo:'completo',qmin:10,nq:4,ot:5,fmax:5,bonus:4},plays:[],plans:[],scout:[],well:[],tests:[],inj:[],prev:[]});
 let S=blank();
 function load(){try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(blank(),JSON.parse(r))}catch(e){}
+ if(S.demo&&!S.well.length&&!S.plans.length){S=makeDemo();save()}
  const h=window.claude&&window.claude.hot&&window.claude.hot.data;if(h&&h.S&&!S.team)S=Object.assign(blank(),h.S)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>({S}))}catch(e){}
