@@ -28,6 +28,7 @@ swap:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
 key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/>',
 plus:'<path d="M12 5v14M5 12h14"/>',
 check:'<path d="M5 12l5 5 9-10"/>',
+dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
 x:'<path d="M6 6l12 12M18 6L6 18"/>',
 place:'<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'};
 const ic=(k,s=20)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||''}</svg>`;
@@ -130,6 +131,36 @@ body[data-area=mur]{--bsk-c:${C.mur.c};--bsk-d:${C.mur.d};--bsk-x:${C.mur.x}}
 @media(min-width:1000px){.bsk-lay{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}.bsk-side{position:sticky;top:90px}}
 [data-bsk-dot]{position:relative}
 [data-bsk-dot]:before{content:"";position:absolute;top:6px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:#FF4D6D;box-shadow:0 0 0 2px #0B0F18;z-index:2}
+/* instalar o app (celular e tablet) */
+.bsk-ichip{flex:none;display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 12px;border-radius:999px;border:0;background:linear-gradient(180deg,${C.act2},${C.act});color:#1A0B00;font:800 12px ${C.fb};cursor:pointer;margin-right:6px;white-space:nowrap;box-shadow:0 8px 18px -10px ${C.act}}
+.bsk-ichip[hidden],.bsk-iwrap[hidden]{display:none}
+.bsk-ibtn{margin:14px 0 0}
+.bsk-icard{display:flex;gap:12px;align-items:center;border-radius:20px;padding:14px;margin:0 0 12px;color:#F4F6FB;border:1px solid color-mix(in srgb,${C.act} 55%,transparent);background:radial-gradient(110% 130% at 100% 0%,color-mix(in srgb,${C.act} 34%,transparent),transparent 62%),linear-gradient(160deg,#171E2E,#0D111B)}
+.bsk-icard .bi{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:${C.act};color:#1A0B00}
+.bsk-icard b{display:block;font:800 17px/1.15 ${C.fd}}.bsk-icard small{display:block;color:#C9D1E2;font-size:13px;margin-top:2px}
+.bsk-icard .bsk-btn{flex:none;min-height:42px;padding:0 14px}
+.bsk-mod{position:fixed;inset:0;z-index:110;display:grid;place-items:end center;background:rgba(3,6,12,.72);padding:12px}
+.bsk-mod>div{width:100%;max-width:460px;border-radius:22px;padding:20px 18px 16px;background:linear-gradient(160deg,#171E2E,#0D111B);border:1px solid rgba(255,255,255,.14);color:#F4F6FB;font-family:${C.fb}}
+.bsk-mod h3{font:800 22px/1.1 ${C.fd};margin:0 0 10px}.bsk-mod ol{margin:0 0 14px;padding-left:20px;line-height:1.8;color:#DDE3EE}
+.bsk-mod .bsk-btn+.bsk-btn{margin-top:8px}
+/* telas de celular: a escolha de perfil cabe numa tela só */
+@media(max-width:560px){
+.bsk-in{padding:16px 16px 24px}
+.bsk-brand{font-size:20px}.bsk-brand img{width:36px;height:36px}
+.bsk-step{margin-top:12px}
+.bsk-h1{font-size:26px;margin:14px 0 4px}
+.bsk-sub{font-size:14px;margin:0 0 12px;line-height:1.4}
+.bsk-ibtn{margin-top:12px;min-height:46px}
+.bsk-grid{gap:8px}
+.bsk-pf{display:grid;grid-template-columns:42px 1fr;column-gap:12px;align-items:center;min-height:0;padding:10px 12px;border-radius:18px}
+.bsk-pf .bi{grid-column:1;grid-row:1/span 3;width:42px;height:42px;border-radius:12px}
+.bsk-pf .bi svg{width:21px;height:21px}
+.bsk-pf .tg{position:static;grid-column:2;justify-self:start;font-size:9.5px;padding:2px 7px;margin:0 0 3px}
+.bsk-pf b{grid-column:2;font-size:17px;margin:0 0 1px}
+.bsk-pf .d{grid-column:2;font-size:13px;line-height:1.3}
+.bsk-ov .bsk-link{padding:6px 4px;font-size:14px}
+.bsk-icard{flex-wrap:wrap}.bsk-icard .bsk-btn{width:100%}
+}
 .bsk-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:120;background:#F4F6FB;color:#0B0F18;font:700 14px ${C.fb};border-radius:12px;padding:10px 16px;box-shadow:0 12px 30px -10px rgba(0,0,0,.6);max-width:90vw}
 `;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
@@ -197,11 +228,33 @@ async function login(){if(!B.sb){toast('Sem conexão com a nuvem agora');return}
   const r=await B.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
   if(r.error){LS.del('passo');toast(errTxt(r.error))}}
 
+/* ---------- instalar: só em celular e tablet, some depois de instalado (mesmo padrão do Volei6 e do Areia Scout) ---------- */
+let deferredInst=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+try{if(standalone())LS.set('inst',1)}catch(e){}
+const isMobDev=()=>/android|iphone|ipad|ipod|mobile|tablet|silk|kindle/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function jaInst(){if(standalone()||!isMobDev())return true;return LS.get('inst',0)===1}
+function instRefresh(){acct();if(OV&&OV.indexOf('perfil')===0)drawOv();if(C.rerender)try{C.rerender()}catch(e){}}
+try{if(navigator.getInstalledRelatedApps)navigator.getInstalledRelatedApps().then(a=>{if(a&&a.length){LS.set('inst',1);instRefresh()}else if(!standalone()&&LS.get('inst',0)===1&&!window.__bskai){LS.del('inst');instRefresh()}}).catch(()=>{})}catch(e){}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInst=e;instRefresh()});
+window.addEventListener('appinstalled',()=>{window.__bskai=1;LS.set('inst',1);deferredInst=null;closeInstM();instRefresh();toast('App instalado!')});
+function instModal(h){closeInstM();const m=document.createElement('div');m.className='bsk-mod';m.id='bskInstM';m.innerHTML=`<div role="dialog" aria-modal="true">${h}<button class="bsk-btn pri full" data-inst-ok="1">Já instalei</button><button class="bsk-btn full" data-inst-x="1">Fechar</button></div>`;document.body.appendChild(m)}
+function closeInstM(){const m=$('#bskInstM');if(m)m.remove()}
+async function instalar(){if(deferredInst){try{deferredInst.prompt();const r=await deferredInst.userChoice;deferredInst=null;if(r.outcome==='accepted'){toast('Instalando o '+C.nome+'...');instRefresh()}else toast('Tudo bem, você pode instalar depois');return}catch(e){deferredInst=null}}
+  if(isIOS())return instModal(`<h3>Instalar no iPhone</h3><ol><li>Abra este app no <b>Safari</b></li><li>Toque em <b>Compartilhar</b> (quadrado com seta para cima)</li><li>Toque em <b>Adicionar à Tela de Início</b></li><li>Toque em <b>Adicionar</b></li></ol>`);
+  instModal(`<h3>Instalar o app</h3><ol><li>Abra no <b>Chrome</b></li><li>Toque no menu <b>⋮</b> no canto de cima</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b></li></ol>`)}
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.closest('[data-inst]')){e.preventDefault();instalar();return}
+  if(t.closest('[data-inst-ok]')){LS.set('inst',1);closeInstM();instRefresh();return}
+  if(t.closest('[data-inst-x]')||t.id==='bskInstM'){closeInstM()}});
+const instCard=()=>jaInst()?'':`<div class="bsk-icard"><span class="bi">${ic('dl',22)}</span><div style="flex:1;min-width:0"><b>Instale o ${esc(C.nome)}</b><small>Abre pelo ícone na tela do celular, como um app.</small></div><button class="bsk-btn pri" data-inst="1">${ic('dl',18)}Instalar app</button></div>`;
 /* ---------- conta no topo ---------- */
 function acct(){let b=$('#bskAcct');const host=C.headerSlot&&$(C.headerSlot);if(!host)return;
   if(!b){b=document.createElement('button');b.id='bskAcct';b.className='bsk-acct';b.type='button';b.addEventListener('click',()=>openOv('conta'));host.parentNode.insertBefore(b,host)}
   const p=perfil();b.style.setProperty('--pc',p?p.c:C.act);
   b.setAttribute('aria-label',B.user?'Sua conta e perfil':'Escolher perfil e entrar');
+  let ib=$('#bskInst');if(!ib){ib=document.createElement('button');ib.id='bskInst';ib.type='button';ib.className='bsk-ichip';ib.dataset.inst='1';ib.setAttribute('aria-label','Instalar o app');ib.innerHTML=ic('dl',16)+'Instalar';b.parentNode.insertBefore(ib,b)}ib.hidden=jaInst();
   const f=foto();b.innerHTML=`<span class="av">${B.user&&f?`<img src="${esc(f)}" alt="" referrerpolicy="no-referrer">`:ic(p?p.i:'user',18)}</span><span>${esc(p?p.curto||p.n:'Entrar')}</span>`}
 
 /* ---------- tela cheia: perfil, login, criar, código, convite, conta ---------- */
@@ -213,8 +266,8 @@ function steps(n){const p=perfil()||pick;const tot=p&&p.cria?3:3;return`<div cla
 const brand=()=>`<div class="bsk-row" style="justify-content:space-between"><div class="bsk-brand"><img src="img/icon-192.png" alt=""><span>${C.nomeHtml}</span></div>${OV!=='perfil'&&OV!=='perfil-convite'&&perfil()?`<button class="bsk-back" data-o="fechar">${ic('x',18)}Fechar</button>`:''}</div>`;
 function drawOv(){const o=$('#bskOv');if(!o)return;const p=perfil();const pend=LS.get('codigo',null);let h='';
   if(OV==='perfil'||OV==='perfil-convite'){
-    h=`${brand()}${steps(1)}<h1 class="bsk-h1">${pend?'Você recebeu um convite':'Como você vai usar o '+C.nome+'?'}</h1><p class="bsk-sub">${pend?'Escolha o seu perfil para entrar no grupo com o código <b>'+esc(pend)+'</b>.':'Cada perfil abre as telas certas para você. Dá para trocar depois.'}</p>
-    <div class="bsk-grid">${C.perfis.map(x=>`<button class="bsk-pf" style="--pc:${x.c}" data-o="perfil" data-k="${x.k}" aria-pressed="${pick&&pick.k===x.k}"><span class="tg">${x.cria?'cria o grupo':'entra com código'}</span><span class="bi">${ic(x.i,24)}</span><b>${esc(x.n)}</b><span>${esc(x.d)}</span></button>`).join('')}</div>
+    h=`${brand()}${steps(1)}${jaInst()?'':`<button class="bsk-btn pri full bsk-ibtn" data-inst="1">${ic('dl',18)}Instalar o app no celular</button>`}<h1 class="bsk-h1">${pend?'Você recebeu um convite':'Como você vai usar o '+C.nome+'?'}</h1><p class="bsk-sub">${pend?'Escolha o seu perfil para entrar no grupo com o código <b>'+esc(pend)+'</b>.':'Cada perfil abre as telas certas para você. Dá para trocar depois.'}</p>
+    <div class="bsk-grid">${C.perfis.map(x=>`<button class="bsk-pf" style="--pc:${x.c}" data-o="perfil" data-k="${x.k}" aria-pressed="${pick&&pick.k===x.k}"><span class="tg">${x.cria?'cria o grupo':'entra com código'}</span><span class="bi">${ic(x.i,24)}</span><b>${esc(x.n)}</b><span class="d">${esc(x.d)}</span></button>`).join('')}</div>
     ${pick&&pick.funcoes?`<div class="bsk-card" style="margin-top:14px;--pc:${pick.c}"><h3>Qual é a sua função?</h3><div class="bsk-fn">${pick.funcoes.map(([k,n])=>`<button data-o="fn" data-k="${k}" aria-pressed="${funcao()===k}">${esc(n)}</button>`).join('')}</div><button class="bsk-btn pri full" data-o="perfil-ok" ${funcao()?'':'disabled'}>Continuar</button></div>`:''}
     ${p?'':`<p style="text-align:center;margin-top:18px"><button class="bsk-link" data-o="testar">Só quero testar, sem conta</button></p>`}`}
   else if(OV==='login'){
@@ -333,7 +386,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-b]')
 document.addEventListener('submit',e=>{const f=e.target;if(!B.el||!B.el.contains(f))return;e.preventDefault();const btn=f.querySelector('button:not([type=button])');if(btn)btn.disabled=true;submit(f.dataset.k,f).finally(()=>{if(btn)btn.disabled=false})});
 
 /* ---------- API para o app ---------- */
-window.BSK={perfil,funcao,render,open:openOv,
+window.BSK={perfil,funcao,render,open:openOv,instCard,jaInst,instalar,
   tabs:all=>{const p=perfil();if(!p||!p.tabs)return all;return p.tabs.filter(t=>all.includes(t))},
   logged:()=>!!B.user,grupo,
   first:()=>{const p=perfil();return p&&p.tabs?p.tabs[0]:null}};
