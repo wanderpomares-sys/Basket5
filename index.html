@@ -1114,4 +1114,81 @@ window.BSK_CFG={app:'b5',nome:'Basket5',nomeHtml:'Basket<b>5</b>',
  onGroup:g=>{B5.setTeam(g)}};
 </script>
 <script src="conta.js" defer></script>
+<!-- Orientador Basket5: guia passo a passo por perfil, desativável -->
+<style>
+#ori5{position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:80;max-width:560px;margin:0 auto;
+ background:linear-gradient(165deg,#1B2024,#0E1113);border:2px dashed rgba(232,224,204,.75);border-radius:8px;
+ padding:16px 16px 12px;color:#E8E0CC;box-shadow:8px 8px 0 rgba(0,0,0,.55);font-family:Manrope,system-ui,sans-serif}
+#ori5[hidden],#ori5btn[hidden]{display:none}
+#ori5 .ori-tag{display:inline-flex;gap:6px;align-items:center;font:700 11px Oswald,'Arial Narrow',sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:#FF8A3D}
+#ori5 h3{margin:6px 0 4px;font:700 24px/1.05 Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.4px;color:#F5EFE0}
+#ori5 p{margin:0;color:#CFC8B4;font-size:15px;line-height:1.45}
+#ori5 .ori-dots{display:flex;gap:5px;margin:12px 0 10px}#ori5 .ori-dots i{height:5px;flex:1;background:rgba(232,224,204,.18)}#ori5 .ori-dots i.on{background:#FF6B1A}
+#ori5 .ori-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#ori5 button{font:700 14px Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.5px;border-radius:6px;min-height:44px;padding:0 16px;cursor:pointer;border:1px solid rgba(232,224,204,.4);background:transparent;color:#E8E0CC}
+#ori5 button.pri{background:#FF6B1A;color:#1A0B00;border:0;flex:1;box-shadow:4px 4px 0 rgba(0,0,0,.5)}
+#ori5 button.link{background:none;border:0;color:#A79E88;text-decoration:underline;min-height:36px;padding:0 6px;text-transform:none;font-family:Manrope,sans-serif;letter-spacing:0}
+#ori5btn{position:fixed;left:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:80;width:44px;height:44px;border-radius:8px;
+ border:2px dashed rgba(232,224,204,.75);background:#0E1113;color:#FF8A3D;font:700 19px Oswald,sans-serif;cursor:pointer;box-shadow:4px 4px 0 rgba(0,0,0,.5)}
+.ori-destaque5{outline:3px dashed #FF6B1A!important;outline-offset:3px;animation:oriPulso5 1.2s ease-in-out infinite}
+@keyframes oriPulso5{0%,100%{outline-color:#FF6B1A}50%{outline-color:#E8E0CC}}
+</style>
+<script>
+(function(){'use strict';
+var KEY='basket5.orientador';
+var PASSOS={
+ comissao:[['tec','1 · Monte o elenco','Comece pelo Técnico: cadastre os atletas com número e posição. Sem elenco, não tem scout.','[data-go="tec:ele"]'],
+      ['jog','2 · Crie o jogo','Em Jogo, toque em Novo jogo, escolha o adversário e os cinco titulares.','[data-go="jog:new"]'],
+      ['jog','3 · Marque ao vivo','Durante o jogo, toque no atleta e no lance: cesta, rebote, falta, assistência. O relógio anda junto.',''],
+      ['num','4 · Leia os números','Em Números ficam o box score, o mapa de arremessos e o que explica vitória e derrota.',''],
+      ['fis','5 · Cuide do físico','No Físico você acompanha prontidão, carga de treino, testes e quem está afastado.',''],
+      ['mur','6 · Convoque o time','No Time, mande a convocação e os avisos. Os atletas confirmam presença por lá.','']],
+ jogador:[['mur','1 · Veja a convocação','No Time chegam as convocações e os avisos do técnico. Confirme sua presença.',''],
+      ['num','2 · Seus números','Em Números você vê seus pontos, rebotes e aproveitamento nos jogos.',''],
+      ['fis','3 · Sua prontidão','No Físico, responda como você está no dia e acompanhe sua carga.','']],
+ torcedor:[['mur','1 · Avisos do time','No Time você recebe os avisos e convocações. É por aqui que tudo começa.',''],
+      ['jog','2 · Acompanhe o jogo','Em Jogo ficam os jogos do time, ao vivo e os que já terminaram.',''],
+      ['num','3 · Números do time','Em Números você vê o box score e os destaques de cada jogo.','']],
+ clube:[['mur','1 · Fale com os times','No Time você manda avisos e organiza a comunicação com as equipes.',''],
+      ['ini','2 · Agenda da quadra','No Início você vê os próximos jogos e compromissos marcados.',''],
+      ['jog','3 · Jogos na casa','Em Jogo ficam as partidas, ao vivo e encerradas, com placar e box score.',''],
+      ['num','4 · Números dos jogos','Em Números ficam as estatísticas de cada partida disputada aqui.','']]};
+var NOMES={comissao:'Comissão técnica',jogador:'Jogador',torcedor:'Torcedor',clube:'Clube ou ginásio'};
+function ler(k){try{var v=localStorage.getItem(k);return v==null?null:JSON.parse(v)}catch(e){return null}}
+function perfil(){var p=ler('bsk.b5.perfil');return PASSOS[p]?p:'comissao'}
+var st=ler(KEY)||{};var passo=Math.min(st.passo||0,99);var fechado=false;
+var box=document.createElement('section');box.id='ori5';box.setAttribute('aria-label','Orientador do Basket5');
+var btn=document.createElement('button');btn.id='ori5btn';btn.type='button';btn.textContent='?';btn.title='Abrir o orientador';btn.setAttribute('aria-label','Abrir o orientador');
+document.body.appendChild(box);document.body.appendChild(btn);
+function salvar(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function limparDestaque(){document.querySelectorAll('.ori-destaque5').forEach(function(e){e.classList.remove('ori-destaque5')})}
+function ocupado(){var ov=document.querySelector('.bsk-ov');var dlg=document.getElementById('dlg');var tv=document.getElementById('tv');
+  return (ov&&!ov.hidden)||(dlg&&dlg.classList.contains('on'))||(tv&&tv.classList.contains('on'))}
+function pintar(){
+  var passos=PASSOS[perfil()];passo=Math.max(0,Math.min(passo,passos.length-1));
+  var aberto=!st.off&&!st.done&&!fechado;
+  box.hidden=!aberto||ocupado();btn.hidden=aberto;
+  if(!aberto){limparDestaque();return}
+  var p=passos[passo];
+  box.innerHTML='<span class="ori-tag">✏️ Orientador · '+(NOMES[perfil()]||'')+' · passo '+(passo+1)+' de '+passos.length+'</span>'+
+   '<h3>'+p[1]+'</h3><p>'+p[2]+'</p>'+
+   '<div class="ori-dots">'+passos.map(function(_,i){return '<i class="'+(i<=passo?'on':'')+'"></i>'}).join('')+'</div>'+
+   '<div class="ori-row">'+(passo>0?'<button type="button" data-ori="voltar">Voltar</button>':'')+
+   '<button type="button" class="pri" data-ori="ir">'+(passo===passos.length-1?'Concluir':'Ir para esta tela →')+'</button></div>'+
+   '<div class="ori-row" style="margin-top:4px"><button type="button" class="link" data-ori="agora">Agora não</button>'+
+   '<button type="button" class="link" data-ori="off">Desativar orientador</button></div>';
+}
+function destacar(sel){limparDestaque();if(!sel)return;setTimeout(function(){var el=document.querySelector(sel);if(el){el.classList.add('ori-destaque5');el.scrollIntoView({block:'center',behavior:'smooth'})}},350)}
+box.addEventListener('click',function(e){var b=e.target.closest('[data-ori]');if(!b)return;var a=b.dataset.ori;var passos=PASSOS[perfil()];
+  if(a==='voltar'){passo--;st.passo=passo;salvar();pintar();return}
+  if(a==='agora'){fechado=true;limparDestaque();pintar();return}
+  if(a==='off'){st.off=true;salvar();limparDestaque();pintar();return}
+  if(a==='ir'){var p=passos[passo];var nav=document.querySelector('#navw [data-tab="'+p[0]+'"]');if(nav)nav.click();
+    if(passo===passos.length-1){st.done=true;st.passo=0;salvar();limparDestaque();pintar();return}
+    passo++;st.passo=passo;salvar();pintar();destacar(passos[passo][3]);}});
+btn.addEventListener('click',function(){st.off=false;st.done=false;fechado=false;passo=0;st.passo=0;salvar();pintar()});
+setInterval(function(){if(!box.hidden&&ocupado())box.hidden=true;else if(box.hidden&&!st.off&&!st.done&&!fechado&&!ocupado())pintar()},800);
+pintar();
+})();
+</script>
 </body></html>
