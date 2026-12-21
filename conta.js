@@ -18,7 +18,7 @@ chat:'<path d="M4 5h16v11H9l-5 4z"/>',
 mega:'<path d="M3 10v4h4l8 5V5L7 10z"/><path d="M18 9a4 4 0 0 1 0 6"/>',
 cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
 pin:'<path d="M9 4h6l-1 6 4 3H6l4-3zM12 13v8"/>',
-trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
 link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
 copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
 wa:'<path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.2-1.7-2.2-1-1 .9a5 5 0 0 1-2.7-2.7l.9-1-1-2.2z"/>',
@@ -105,7 +105,8 @@ body[data-area=mur]{--bsk-c:${C.mur.c};--bsk-d:${C.mur.d};--bsk-x:${C.mur.x}}
 .bsk-post.convocacao{--pc:#3DDC97;background:linear-gradient(160deg,rgba(61,220,151,.13),#121828 60%)}
 .bsk-post.msg{--pc:var(--bsk-c)}
 .bsk-post.me{background:linear-gradient(160deg,color-mix(in srgb,var(--bsk-c) 14%,transparent),#121828 70%)}
-.bsk-post .hd{display:flex;align-items:center;gap:8px;font-size:13px;color:#AEB8CC;margin:0 0 6px}
+.bsk-post .hd{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:13px;color:#AEB8CC;margin:0 0 6px;padding-right:116px}
+.bsk-den{display:inline-block;font:800 11px ${C.fb};padding:3px 8px;border-radius:999px;background:rgba(255,107,107,.16);color:#FF8F8F}
 .bsk-post .hd b{color:#F4F6FB;font-size:14px}
 .bsk-post .ty{display:inline-flex;align-items:center;gap:4px;font:800 11px ${C.fb};letter-spacing:.4px;text-transform:uppercase;color:var(--pc)}
 .bsk-post p{margin:0;white-space:pre-wrap;line-height:1.45;color:#EEF1F7;overflow-wrap:anywhere}
@@ -180,7 +181,8 @@ async function loadGrupos(){if(!online()||!B.user)return;
 async function loadMural(){const g=grupo();if(!g||!online())return;B.loading=true;
   const [p,mb]=await Promise.all([B.sb.from('bsk_mural').select('*').eq('grupo_id',g.id).order('criado',{ascending:false}).limit(80),B.sb.from('bsk_membros').select('user_id,nome,perfil,funcao,admin').eq('grupo_id',g.id).order('admin',{ascending:false})]);
   B.loading=false;if(p.error||mb.error){B.err=errTxt(p.error||mb.error);return}
-  B.err=null;B.posts=p.data||[];B.membros=mb.data||[];
+  B.err=null;B.posts=p.data||[];B.membros=mb.data||[];B.den={};B.minhaDen={};
+  {const d=await B.sb.from('bsk_denuncias').select('mural_id,user_id').eq('grupo_id',g.id);if(!d.error)(d.data||[]).forEach(x=>{B.den[x.mural_id]=(B.den[x.mural_id]||0)+1;if(x.user_id===B.user.id)B.minhaDen[x.mural_id]=1})}
   const ids=B.posts.filter(x=>x.tipo==='convocacao').map(x=>x.id);B.pres={};
   if(ids.length){const r=await B.sb.from('bsk_presenca').select('mural_id,user_id,nome,resp').in('mural_id',ids);if(!r.error)(r.data||[]).forEach(x=>(B.pres[x.mural_id]=B.pres[x.mural_id]||[]).push(x))}
   const vis=LS.get('visto',{});vis[g.id]=new Date().toISOString();LS.set('visto',vis);B.unread=0;dot()}
@@ -235,7 +237,9 @@ function drawOv(){const o=$('#bskOv');if(!o)return;const p=perfil();const pend=L
     <button class="bsk-btn full" data-o="voltar-perfil">${ic('swap')}Trocar perfil</button>
     ${B.user?`<button class="bsk-btn full" data-o="ir-codigo">${ic('key')}Entrar em outro grupo</button>${p&&p.cria?`<button class="bsk-btn full" data-o="ir-criar">${ic('plus')}Criar outro ${esc(tipoNome(p.cria))}</button>`:''}<button class="bsk-btn full" data-o="sair">${ic('out')}Sair da conta</button>`:`<button class="bsk-btn g full" data-o="google">${GSVG}Entrar com Google</button>`}
     </div>
+    ${Object.keys(LS.get('bloq',{})).length?`<div class="bsk-card" style="margin-top:14px"><h3>Pessoas bloqueadas</h3><p class="bsk-mut" style="margin:0 0 12px">${Object.values(LS.get('bloq',{})).map(esc).join(', ')}</p><button class="bsk-btn" data-o="desbloq">${ic('check')}Desbloquear todas</button></div>`:''}
     ${B.user?`<div class="bsk-card" style="margin-top:14px"><h3>Apagar meus dados</h3><p class="bsk-mut" style="margin:0 0 12px">Tira você de todos os grupos do ${esc(C.nome)} e apaga as suas mensagens. Grupos em que só você organiza são apagados junto.</p><button class="bsk-btn dang" data-o="apagar">${ic('trash')}${B.conf==='apagar'?'Toque de novo para confirmar':'Apagar meus dados'}</button></div>`:''}`}
+  if(OV==='conta'&&C.legal)h+=`<p class="bsk-mut" style="text-align:center;margin:16px 0 0;font-size:13px"><a href="privacidade.html" style="color:inherit">Privacidade</a> · <a href="termos.html" style="color:inherit">Termos e regras do mural</a> · <a href="excluir-conta.html" style="color:inherit">Excluir conta</a></p>`;
   o.innerHTML=`<div class="bsk-in">${h}</div>`;
   const f=o.querySelector('input');if(f&&OV!=='conta')setTimeout(()=>{try{f.focus({preventScroll:true})}catch(e){}},60)}
 function conviteCard(g){if(!g)return'';const l=linkDe(g.codigo);const msg=`🏀 Entra no *${g.nome}* pelo ${C.nome}: ${l}\nSe pedir, o código é *${g.codigo}*`;
@@ -254,6 +258,7 @@ async function onOv(e){const b=e.target.closest('[data-o]');if(!b)return;const o
   if(o==='ir-criar'){openOv('criar');return}
   if(o==='copiar'){copiar(b.dataset.v);return}
   if(o==='sair'){await B.sb.auth.signOut();B.user=null;B.grupos=[];B.gid=null;LS.del('gid');closeOv();toast('Você saiu da conta');return}
+  if(o==='desbloq'){LS.del('bloq');drawOv();toast('Desbloqueadas');return}
   if(o==='apagar'){if(B.conf!=='apagar'){B.conf='apagar';drawOv();return}B.conf=null;const r=await B.sb.rpc('bsk_apagar_meus_dados',{p_app:C.app});if(r.error){toast(errTxt(r.error));return}B.grupos=[];B.gid=null;LS.del('gid');closeOv();toast('Seus dados foram apagados');return}}
 function next(){const p=perfil();acct();
   if(!B.sb){closeOv();toast('Perfil salvo. Sem internet, o app funciona só neste aparelho');return}
@@ -286,9 +291,10 @@ function view(){const p=perfil();const g=grupo();
     <div class="bsk-card"><h3>Entre para usar o mural</h3><p class="bsk-mut" style="margin:0 0 12px">${B.sb?'Com a conta Google, as mensagens chegam em qualquer aparelho.':'Sem internet agora. O mural volta quando a conexão voltar.'}</p>${B.sb?`<button class="bsk-btn g full" data-b="google">${GSVG}Entrar com Google</button>`:''}</div>`;
   if(!g)return`<section class="bsk-hero"><span class="tg">${ic('team',14)}${esc(p?p.n:'Grupo')}</span><h2>Você ainda não está em nenhum grupo</h2><p>${p&&p.cria?'Crie o seu e mande o convite.':'Peça o código para quem organiza.'}</p></section>
     <div class="bsk-two">${p&&p.cria?`<div class="bsk-card"><h3>Criar ${esc(tipoNome(p.cria))}</h3><p class="bsk-mut" style="margin:0 0 12px">Gera o código e o link para o WhatsApp.</p><button class="bsk-btn pri full" data-b="criar">${ic('plus')}Criar agora</button></div>`:''}<div class="bsk-card"><h3>Tenho um código</h3><p class="bsk-mut" style="margin:0 0 12px">6 letras e números que o organizador mandou.</p><button class="bsk-btn ar full" data-b="codigo">${ic('key')}Digitar o código</button></div></div>`;
-  const conv=B.posts.filter(x=>x.tipo==='convocacao'&&new Date(x.quando||x.criado)>Date.now()-6*3600e3).sort((a,b)=>new Date(a.quando)-new Date(b.quando));
-  const fix=B.posts.filter(x=>x.fixado&&x.tipo!=='convocacao');
-  const rest=B.posts.filter(x=>!fix.includes(x)&&!conv.includes(x));
+  const bq=LS.get('bloq',{});const vis=B.posts.filter(x=>!(B.user&&x.user_id!==B.user.id&&(bq[x.user_id]||(!admin()&&B.minhaDen&&B.minhaDen[x.id]))));
+  const conv=vis.filter(x=>x.tipo==='convocacao'&&new Date(x.quando||x.criado)>Date.now()-6*3600e3).sort((a,b)=>new Date(a.quando)-new Date(b.quando));
+  const fix=vis.filter(x=>x.fixado&&x.tipo!=='convocacao');
+  const rest=vis.filter(x=>!fix.includes(x)&&!conv.includes(x));
   const adm=admin();const tp=adm?B.tipo:'msg';
   const seg=adm?`<div class="bsk-seg" role="group" aria-label="Tipo de publicação">${[['msg','Mensagem','chat',C.mur.c],['aviso','Aviso','mega','#FFC94D'],['convocacao','Convocação','cal','#3DDC97']].map(([k,n,i,c])=>`<button type="button" style="--sc:${c}" data-b="tipo" data-k="${k}" aria-pressed="${tp===k}">${ic(i,18)}${n}</button>`).join('')}</div>`:'';
   const hoje=new Date();const dd=hoje.toISOString().slice(0,10);
@@ -302,8 +308,8 @@ function view(){const p=perfil();const g=grupo();
   ${conv.map(post).join('')}${fix.map(post).join('')}${rest.map(post).join('')||(B.loading?'<p class="bsk-empty">Carregando…</p>':conv.length||fix.length?'':`<div class="bsk-card bsk-empty">${ic('chat',28)}<p>Nada por aqui ainda. ${adm?'Mande o primeiro aviso.':'Diga oi para o grupo.'}</p></div>`)}</div>
   <div class="bsk-side">${adm?conviteCard(g):''}${membros}<div class="bsk-row"><button class="bsk-btn ghost" data-b="conta">${ic('user')}Conta e perfil</button><button class="bsk-btn ghost dang" data-b="sairg">${ic('out')}${B.conf==='sairg'?'Toque de novo':'Sair do grupo'}</button></div></div></div>`}
 function post(x){const me=B.user&&x.user_id===B.user.id;const adm=admin();const lab={aviso:['Aviso','mega'],convocacao:['Convocação','cal'],msg:['Mensagem','chat']}[x.tipo];
-  let h=`<article class="bsk-post ${x.tipo}${me&&x.tipo==='msg'?' me':''}"><div class="hd"><span class="ty">${ic(lab[1],14)}${lab[0]}</span><b>${esc(x.autor||'Alguém')}</b><span>· ${ago(x.criado)}</span>${x.fixado?`<span style="color:#FFC94D">${ic('pin',14)}</span>`:''}</div>
-  <div class="ac">${adm&&x.tipo!=='convocacao'?`<button data-b="fixar" data-k="${x.id}" aria-label="${x.fixado?'Desafixar':'Fixar no topo'}">${ic('pin',18)}</button>`:''}${me||adm?`<button data-b="apagar" data-k="${x.id}" aria-label="Apagar">${B.conf==='p'+x.id?ic('check',18):ic('trash',18)}</button>`:''}</div><p>${esc(x.texto)}</p>`;
+  let h=`<article class="bsk-post ${x.tipo}${me&&x.tipo==='msg'?' me':''}"><div class="hd"><span class="ty">${ic(lab[1],14)}${lab[0]}</span><b>${esc(x.autor||'Alguém')}</b><span>· ${ago(x.criado)}</span>${x.fixado?`<span style="color:#FFC94D">${ic('pin',14)}</span>`:''}${adm&&B.den&&B.den[x.id]?`<span class="bsk-den">${B.den[x.id]} ${B.den[x.id]>1?'denúncias':'denúncia'}</span>`:''}</div>
+  <div class="ac">${adm&&x.tipo!=='convocacao'?`<button data-b="fixar" data-k="${x.id}" aria-label="${x.fixado?'Desafixar':'Fixar no topo'}">${ic('pin',18)}</button>`:''}${me||adm?`<button data-b="apagar" data-k="${x.id}" aria-label="Apagar">${B.conf==='p'+x.id?ic('check',18):ic('trash',18)}</button>`:''}${!me&&!adm?`<button data-b="denunciar" data-k="${x.id}" aria-label="Denunciar mensagem">${B.conf==='d'+x.id?ic('check',18):ic('flag',18)}</button>`:''}${!me&&B.user?`<button data-b="bloquear" data-k="${x.id}" aria-label="Bloquear quem publicou">${B.conf==='b'+x.id?ic('check',18):ic('ban',18)}</button>`:''}</div><p>${esc(x.texto)}</p>`;
   if(x.tipo==='convocacao'){const ps=B.pres[x.id]||[];const mine=ps.find(r=>B.user&&r.user_id===B.user.id);const cnt=k=>ps.filter(r=>r.resp===k);
     h+=`<div class="when">${x.quando?`<span>${ic('cal',16)}${esc(quando(x.quando))}</span>`:''}${x.local?`<span>${ic('place',16)}${esc(x.local)}</span>`:''}</div>
     <div class="bsk-rsvp" role="group" aria-label="Sua resposta">${[['vou','Vou'],['talvez','Talvez'],['nao','Não vou']].map(([k,n])=>`<button data-b="rsvp" data-k="${x.id}" data-r="${k}" aria-pressed="${mine&&mine.resp===k}">${n} · ${cnt(k).length}</button>`).join('')}</div>
@@ -321,6 +327,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-b]')
   case'rsvp':{const r=await B.sb.from('bsk_presenca').upsert({mural_id:k,user_id:B.user.id,nome:nomeUser(),resp:b.dataset.r},{onConflict:'mural_id,user_id'});if(r.error)return toast(errTxt(r.error));await loadMural();return paint()}
   case'fixar':{const x=B.posts.find(p=>p.id===k);const r=await B.sb.from('bsk_mural').update({fixado:!x.fixado}).eq('id',k);if(r.error)return toast(errTxt(r.error));await loadMural();return paint()}
   case'apagar':{if(B.conf!=='p'+k){B.conf='p'+k;return paint()}B.conf=null;const r=await B.sb.from('bsk_mural').delete().eq('id',k);if(r.error)return toast(errTxt(r.error));await loadMural();return paint()}
+  case'denunciar':{if(B.conf!=='d'+k){B.conf='d'+k;toast('Toque de novo para denunciar ao organizador');return paint()}B.conf=null;const r=await B.sb.from('bsk_denuncias').insert({mural_id:k,grupo_id:grupo().id,user_id:B.user.id});if(r.error&&!/duplicate|unique/i.test(r.error.message||''))return toast(errTxt(r.error));await loadMural();toast('Denúncia enviada. Quem organiza vai ver, e a mensagem sumiu para você');return paint()}
+  case'bloquear':{const x=B.posts.find(p=>p.id===k);if(!x)return;if(B.conf!=='b'+k){B.conf='b'+k;toast('Toque de novo para não ver mais '+(x.autor||'essa pessoa'));return paint()}B.conf=null;const bq=LS.get('bloq',{});bq[x.user_id]=x.autor||'Alguém';LS.set('bloq',bq);toast('Você não vai mais ver mensagens de '+(x.autor||'essa pessoa'));return paint()}
   case'sairg':{if(B.conf!=='sairg'){B.conf='sairg';return paint()}B.conf=null;const g=grupo();const r=await B.sb.from('bsk_membros').delete().eq('grupo_id',g.id).eq('user_id',B.user.id);if(r.error)return toast(errTxt(r.error));await loadGrupos();B.posts=[];B._first=0;toast('Você saiu de '+g.nome);return paint()}}});
 document.addEventListener('submit',e=>{const f=e.target;if(!B.el||!B.el.contains(f))return;e.preventDefault();const btn=f.querySelector('button:not([type=button])');if(btn)btn.disabled=true;submit(f.dataset.k,f).finally(()=>{if(btn)btn.disabled=false})});
 
