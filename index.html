@@ -835,7 +835,7 @@ function tecBoard(){V.board=V.board||{nome:'',of:JSON.parse(JSON.stringify(FORM.
  return`<div class="card"><div class="chips" style="margin-bottom:8px">${Object.entries(FORM).map(([k,[n]])=>`<button class="chip" data-form="${k}">${n}</button>`).join('')}</div>
 <div style="max-width:460px;margin:0 auto">${boardSVG(b)}</div>
 <div class="chips" style="margin-top:10px"><button class="chip ${V.bmode==='mover'?'on':''}" data-bmode="mover">Mover jogadores</button><button class="chip ${V.bmode==='passe'?'on':''}" data-bmode="passe">Seta de passe</button><button class="chip ${V.bmode==='corte'?'on':''}" data-bmode="corte">Seta de corte</button><button class="chip" data-x="bundo">Desfazer seta</button><button class="chip" data-x="bclear">Limpar setas</button></div>
-<p class="note">${V.bmode==='mover'?'Arraste os jogadores. Laranja é o ataque, X é a defesa.':'Toque no ponto de saída e depois no de chegada. Passe fica tracejado, corte fica contínuo.'}</p>
+<p class="note">${V.bmode==='mover'?'Arraste os jogadores. Laranja é o ataque, X é a defesa.':'Arraste do ponto de saída até o de chegada e solte. Passe fica tracejado, corte fica contínuo.'}</p>
 <div class="row" style="margin-top:8px"><input id="bNome" placeholder="Nome da jogada, ex.: Horns flex" maxlength="40" value="${esc(b.nome||'')}" style="flex:1"><button class="btn pri" data-x="bsave">Guardar jogada</button></div></div>
 <div class="list" style="margin-top:12px">${S.plays.map(p=>`<div class="li"><div class="grow"><b>${esc(p.nome)}</b><div class="sm mut">${(p.arrows||[]).length} setas</div></div><button class="btn" data-bload="${p.id}">Abrir</button><button class="ib" data-bdel="${p.id}" aria-label="Apagar jogada">${ic('trash')}</button></div>`).join('')}</div>`}
 
@@ -1010,11 +1010,29 @@ document.addEventListener('submit',e=>{const f=e.target;
  if(f.id==='fTest'){e.preventDefault();const pid=V.apid||(act()[0]||{}).id;const o={id:uid(),pid,data:$('#tData').value||today()};let any=false;TST.forEach(([k])=>{const v=$('#t_'+k).value;o[k]=v===''?'':+v;if(v!=='')any=true});if(!any){toast('Preencha pelo menos um teste');return}S.tests.push(o);save();render();toast('Bateria salva');return}
  if(f.id==='fInj'){e.preventDefault();S.inj.push({id:uid(),pid:$('#iPid').value,parte:$('#iParte').value,data:$('#iData').value||today(),volta:$('#iVolta').value,obs:$('#iObs').value.trim(),status:'afastado'});save();render();toast('Afastamento registrado');return}},true);
 /* prancheta: arrastar e setas */
-let drag=null;
+let drag=null,arrowDrag=null;
 function svgPt(svg,e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());return[Math.round(Math.max(3,Math.min(147,p.x))),Math.round(Math.max(3,Math.min(97,p.y)))]}
-document.addEventListener('pointerdown',e=>{const svg=e.target.closest('#board');if(!svg||V.bmode!=='mover')return;const g=e.target.closest('[data-pk]');if(!g)return;e.preventDefault();drag={k:g.dataset.pk,svg};svg.setPointerCapture&&svg.setPointerCapture(e.pointerId)});
-document.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=svgPt(drag.svg,e);const set=drag.k[0]==='o'?V.board.of:V.board.def;set[drag.k]=[x,y];const g=drag.svg.querySelector(`[data-pk="${drag.k}"]`);if(g)g.outerHTML=boardSVG(V.board).match(new RegExp(`<g data-pk="${drag.k}"[\\s\\S]*?</g>`))[0]});
-document.addEventListener('pointerup',e=>{if(drag){drag=null;render();return}const svg=e.target.closest('#board');if(!svg||V.bmode==='mover')return;const p=svgPt(svg,e);if(!V.arrowStart){V.arrowStart=p;render();return}V.board.arrows.push([...V.arrowStart,...p,V.bmode==='passe'?1:0]);V.arrowStart=null;render()});
+function arrowPreview(svg,a,b){let l=svg.querySelector('#arrowPreview');if(!l){l=document.createElementNS('http://www.w3.org/2000/svg','line');l.id='arrowPreview';l.setAttribute('stroke','#F3F1EC');l.setAttribute('stroke-width','1.6');l.setAttribute('marker-end','url(#ah)');svg.appendChild(l)}l.setAttribute('x1',a[0]);l.setAttribute('y1',a[1]);l.setAttribute('x2',b[0]);l.setAttribute('y2',b[1]);l.setAttribute('stroke-dasharray',V.bmode==='passe'?'3 2':'none')}
+document.addEventListener('pointerdown',e=>{const svg=e.target.closest('#board');if(!svg||!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
+ if(V.bmode==='mover'){const g=e.target.closest('[data-pk]');if(!g)return;e.preventDefault();drag={k:g.dataset.pk,svg};svg.setPointerCapture&&svg.setPointerCapture(e.pointerId);return}
+ if(V.bmode!=='passe'&&V.bmode!=='corte')return;
+ e.preventDefault();arrowDrag={id:e.pointerId,svg,start:svgPt(svg,e),moved:false};svg.setPointerCapture&&svg.setPointerCapture(e.pointerId)});
+document.addEventListener('pointermove',e=>{
+ if(drag){const[x,y]=svgPt(drag.svg,e);const set=drag.k[0]==='o'?V.board.of:V.board.def;set[drag.k]=[x,y];const g=drag.svg.querySelector(`[data-pk="${drag.k}"]`);if(g)g.outerHTML=boardSVG(V.board).match(new RegExp(`<g data-pk="${drag.k}"[\\s\\S]*?</g>`))[0];return}
+ if(!arrowDrag||e.pointerId!==arrowDrag.id)return;const p=svgPt(arrowDrag.svg,e);
+ if(Math.hypot(p[0]-arrowDrag.start[0],p[1]-arrowDrag.start[1])>=3)arrowDrag.moved=true;
+ if(arrowDrag.moved)arrowPreview(arrowDrag.svg,arrowDrag.start,p)});
+document.addEventListener('pointerup',e=>{
+ if(drag){drag=null;render();return}
+ if(!arrowDrag||e.pointerId!==arrowDrag.id)return;
+ const{svg,start,moved}=arrowDrag;arrowDrag=null;const p=svgPt(svg,e);
+ if(moved){V.board.arrows.push([...start,...p,V.bmode==='passe'?1:0]);V.arrowStart=null;render();return}
+ /* toque curto sem arrastar: toque no início, toque no fim */
+ if(V.arrowStart&&Math.hypot(p[0]-V.arrowStart[0],p[1]-V.arrowStart[1])>=3){V.board.arrows.push([...V.arrowStart,...p,V.bmode==='passe'?1:0]);V.arrowStart=null}
+ else if(V.arrowStart)V.arrowStart=null;
+ else V.arrowStart=p;
+ render()});
+document.addEventListener('pointercancel',()=>{if(drag){drag=null;render()}if(arrowDrag){const l=arrowDrag.svg.querySelector('#arrowPreview');if(l)l.remove();arrowDrag=null}});
 
 /* ================= ações ================= */
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-go],tr[data-go]');if(!t)return;const d=t.dataset;
